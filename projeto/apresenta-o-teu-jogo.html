@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apresenta o teu jogo</title>
+<!-- Apresentacao: como mostrar o teu jogo (capturas de ecra, Canva, falar para a sala). Abre-se num navegador, sem instalar nada.
+     Setas ou Espaco: avancar e recuar.   N: notas para quem apresenta.   F: ecra inteiro.
+     O tipo de letra (Montserrat) vem da internet; sem ela, fica o Arial. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap">
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #06202F; overflow: hidden; }
+#palco { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#palco > section { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: none; overflow: hidden; }
+#palco > section.atual { display: block; }
+section > aside { display: none; }
+ul, ol { padding-left: 1.2em; }
+table { border-collapse: collapse; }
+th, td { padding: 0.5em 0.6em; text-align: left; border-bottom: 1px solid #C9D2D8; }
+#notas { position: fixed; left: 0; right: 0; bottom: 0; padding: 16px 24px; background: #06202F; color: #FFFFFF;
+         font: 400 18px/1.4 Montserrat, Arial, sans-serif; display: none; }
+#notas.visivel { display: block; }
+#conta { position: fixed; right: 12px; top: 8px; color: #6B7C86; font: 400 14px Montserrat, Arial, sans-serif; }
+section {
+  --azul-fiolhais: #0A3953;
+  --laranja-inovacao: #F28C26;
+  --laranja-texto: #C9690E;
+  --nevoa: #E2E7EA;
+  --surface: #FFFFFF;
+  --surface-laranja: #F9EDE2;
+  --ink: #2E3E48;
+  --ink-muted: #6B7C86;
+  --on-azul: #FFFFFF;
+  --universe-code: #007BFF;
+  --on-universe: #000000;
+  padding: 128px 128px 160px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: 'Montserrat', Arial, sans-serif;
+}
+
+h1 { font-size: 112px; line-height: 1.1; font-weight: 700; color: var(--azul-fiolhais); }
+h2 { font-size: 72px; line-height: 1.1; font-weight: 700; color: var(--azul-fiolhais); }
+h3 { font-size: 44px; line-height: 1.15; font-weight: 700; color: var(--azul-fiolhais); }
+p { font-size: 32px; line-height: 1.35; font-weight: 400; }
+
+.corpo { display: flex; flex-direction: column; gap: 40px; }
+.titulo { display: flex; flex-direction: column; gap: 16px; }
+.olho { font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: 4px; color: var(--laranja-texto); }
+.linha { display: flex; gap: 40px; }
+.grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+
+.cartao { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 40px; border-radius: 14px; background: var(--nevoa); }
+.cartao .texto { font-size: 32px; line-height: 1.35; color: var(--ink); }
+.cartao .rotulo { font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: 4px; color: var(--ink-muted); }
+.cartao .numero { font-size: 72px; line-height: 1; font-weight: 700; color: var(--laranja-texto); }
+
+.forte { background: var(--azul-fiolhais); }
+.forte h3 { color: var(--on-azul); }
+.forte .texto { color: var(--on-azul); }
+.forte .rotulo { color: var(--laranja-inovacao); }
+.forte .numero { color: var(--laranja-inovacao); }
+
+.quente { background: var(--surface-laranja); }
+
+.passos { display: flex; flex-direction: column; gap: 24px; }
+.passo { display: flex; gap: 32px; align-items: center; padding: 24px 40px; border-radius: 14px; background: var(--nevoa); }
+.passo .numero { font-size: 44px; line-height: 1; font-weight: 700; color: var(--laranja-texto); width: 48px; }
+.passo .texto { font-size: 32px; line-height: 1.3; color: var(--ink); }
+
+.etiquetas { display: flex; gap: 22px; align-items: center; }
+.universo { font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: 4px; padding: 12px 24px; border-radius: 7px; background: var(--universe-code); color: var(--on-universe); }
+
+.rodape { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; line-height: 1.2; color: var(--ink-muted); }
+
+.escuro { background: var(--azul-fiolhais); color: var(--on-azul); }
+.escuro h1 { color: var(--on-azul); }
+.escuro h2 { color: var(--on-azul); }
+.escuro .lead { font-size: 44px; line-height: 1.3; color: var(--on-azul); }
+.escuro .rodape { color: var(--on-azul); }
+.escuro .olho { color: var(--laranja-inovacao); }
+.capa .corpo { gap: 56px; }
+
+.tabela { width: 100%; font-size: 30px; color: var(--ink); }
+.tabela .cabeca { background: var(--azul-fiolhais); }
+.tabela .par { background: var(--nevoa); }
+</style>
+</head>
+<body>
+<div id="palco">
+<section id="capa" class="escuro capa" data-transition="fade">
+<div class="corpo">
+<div class="etiquetas">
+<p class="universo">CODE</p>
+</div>
+<h1>Apresenta o teu jogo</h1>
+<p class="lead">Tirar capturas de ecrã, montar a apresentação no Canva e falar para a sala.</p>
+</div>
+<p class="rodape">Centro de Inovação Carlos Fiolhais · Universo CODE</p>
+<aside>A sessão tem três partes e todas acabam em trabalho feito: capturas de ecrã do jogo, uma apresentação de cinco diapositivos no Canva e dois minutos a falar para a sala. Pergunta de abertura: «Já alguma vez explicaste um jogo a alguém que nunca o tinha visto? O que foi mais difícil?»</aside>
+</section>
+<section id="plano" data-transition="fade">
+<div class="corpo">
+<div class="titulo">
+<p class="olho">HOJE</p>
+<h2>Três passos até à apresentação</h2>
+</div>
+<div class="linha">
+<div class="cartao"><p class="numero">1</p><h3>Capturas de ecrã</h3><p class="texto">Tiras fotografias ao teu jogo a funcionar.</p></div>
+<div class="cartao"><p class="numero">2</p><h3>Canva</h3><p class="texto">Montas cinco diapositivos com essas imagens.</p></div>
+<div class="cartao forte"><p class="numero">3</p><h3>Apresentar</h3><p class="texto">Falas dois minutos para a sala sobre o teu jogo.</p></div>
+</div>
+</div>
+<p class="rodape">Apresenta o teu jogo</p>
+<aside>Mostra o plano e diz quanto tempo há para cada passo. Sugestão para uma sessão de 90 minutos: 15 para as capturas, 35 para o Canva, 10 para ensaiar em pares e o resto para as apresentações. Quem acabar cedo ajuda um colega.</aside>
+</section>
+<section id="perguntas" data-transition="fade">
+<div class="corpo">
+<div class="titulo">
+<p class="olho">APRESENTAR UM JOGO</p>
+<h2>O que quer saber quem te ouve?</h2>
+</div>
+<div class="grelha">
+<div class="cartao"><h3>O que é?</h3><p class="texto">O nome do jogo e o tipo: plataformas, batalhas, corridas…</p></div>
+<div class="cartao"><h3>Como se joga?</h3><p class="texto">O que faz o jogador e como se ganha ou se perde.</p></div>
+<div class="cartao"><h3>O que tem de especial?</h3><p class="texto">Aquilo que o torna divertido ou diferente dos outros.</p></div>
+<div class="cartao quente"><h3>O que é teu?</h3><p class="texto">O que mudaste ou inventaste no código. É a parte mais importante.</p></div>
+</div>
+</div>
+<p class="rodape">Apresenta o teu jogo</p>
+<aside>Quem ouve nunca viu o jogo: é essa a ideia a passar. Pede a um voluntário que explique o jogo dele em trinta segundos, sem preparação, e pergunta à sala a quais destas quatro perguntas ele respondeu. Quase sempre falta a última, «o que é teu?», que é a que mais interessa a quem avalia um projeto.</aside>
+</section>
+<section id="historia" data-transition="fade">
+<div class="corpo">
+<h2>Cinco diapositivos chegam</h2>
+<table class="tabela">
+<tr class="cabeca"><th style="width:8%; color:#FFFFFF; text-align:left">N.º</th><th style="width:30%; color:#FFFFFF; text-align:left">Diapositivo</th><th style="color:#FFFFFF; text-align:left">O que lá pões</th></tr>
+<tr><td>1</td><td>Título</td><td>O nome do jogo, o teu nome e a melhor captura</td></tr>
+<tr class="par"><td>2</td><td>Como se joga</td><td>Uma captura do jogo a meio e uma frase com as regras</td></tr>
+<tr><td>3</td><td>O que é meu</td><td>O que mudaste ou inventaste, com a captura que o mostra</td></tr>
+<tr class="par"><td>4</td><td>O mais difícil</td><td>Um problema que tiveste e como o resolveste</td></tr>
+<tr><td>5</td><td>A seguir</td><td>O que fazias se tivesses mais uma semana</td></tr>
+</table>
+<p>São dois minutos a falar: cerca de vinte segundos por diapositivo, e sobra tempo para perguntas.</p>
+</div>
+<p class="rodape">Apresenta o teu jogo</p>
+<aside>Esta é a estrutura que vão seguir no Canva: convém deixá-la à vista, no quadro, enquanto trabalham. O diapositivo 4 é o que costuma dar mais orgulho: um erro que demorou a encontrar, um nível que não se conseguia passar. Diz-lhes que um problema resolvido vale mais do que um jogo perfeito.</aside>
+</section>
+<section id="momentos" data-transition="fade">
+<div class="corpo">
+<div class="titulo">
+<p class="olho">PASSO 1 · CAPTURAS DE ECRÃ</p>
+<h2>Que momentos vale a pena mostrar?</h2>
+</div>
+<div class="linha">
+<div class="cartao"><p class="rotulo">CAPTURA 1</p><h3>O ecrã de título</h3><p class="texto">Com o nome do jogo bem à vista. Serve para o primeiro diapositivo.</p></div>
+<div class="cartao"><p class="rotulo">CAPTURA 2</p><h3>O jogo a meio</h3><p class="texto">Um momento com ação: inimigos, moedas, um salto difícil.</p></div>
+<div class="cartao forte"><p class="rotulo">CAPTURA 3</p><h3>A tua mudança</h3><p class="texto">O nível, a personagem ou a regra que só o teu jogo tem.</p></div>
+</div>
+</div>
+<p class="rodape">Apresenta o teu jogo</p>
+<aside>Uma captura de ecrã é uma fotografia do que está no ecrã. Três chegam, mas devem tirar muitas mais e escolher depois. Pergunta: «Se só pudesses mostrar uma imagem do teu jogo, qual era?» A terceira captura obriga a pensar no que cada um mudou; quem ainda não mudou nada tem aqui um bom motivo para o fazer.</aside>
+</section>
+<section id="teclas" data-transition="fade">
+<div class="corpo">
+<h2>As teclas da captura de ecrã</h2>
+<table class="tabela">
+<tr class="cabeca"><th style="width:18%; color:#FFFFFF; text-align:left">Computador</th><th style="width:27%; color:#FFFFFF; text-align:left">Só um bocado do ecrã</th><th style="width:25%; color:#FFFFFF; text-align:left">O ecrã inteiro</th><th style="color:#FFFFFF; text-align:left">Onde fica a imagem</th></tr>
+<tr><td>Windows</td><td>Windows + Shift + S</td><td>Windows + PrtSc</td><td>Pasta Imagens, em Capturas de Ecrã</td></tr>
+<tr class="par"><td>Mac</td><td>Cmd + Shift + 4</td><td>Cmd + Shift + 3</td><td>Na Secretária</td></tr>
+<tr><td>Linux Mint</td><td>Shift + PrtSc</td><td>PrtSc</td><td>Pasta Imagens</td></tr>
+</table>
+<p>Com «só um bocado», arrastas o rato à volta da janela do jogo. No Windows, a imagem também fica copiada: podes colá-la logo com Ctrl + V.</p>
+</div>
+<p class="rodape">Apresenta o teu jogo</p>
+<aside>Experimenta as teclas nos computadores da sala antes da sessão: os atalhos e a pasta onde a imagem fica guardada mudam com a versão do sistema, e em alguns portáteis a tecla PrtSc precisa da tecla Fn. Faz uma captura em direto, no projetor, antes de os pores a tentar. Depois cada um tira a primeira e confirma que a encontra na pasta.</aside>
+</section>
+<section id="truques" data-transition="fade">
+<div class="corpo">
+<div class="titulo">
+<p class="olho">PASSO 1 · CAPTURAS DE ECRÃ</p>
+<h2>Quatro truques para capturas boas</h2>
+</div>
+<div class="grelha">
+<div class="cartao"><h3>Põe o jogo em pausa</h3><p class="texto">Com o jogo parado, escolhes o momento com calma.</p></div>
+<div class="cartao"><h3>Sai do ecrã inteiro</h3><p class="texto">Em janela, é mais fácil capturar só o jogo.</p></div>
+<div class="cartao"><h3>Tira muitas</h3><p class="texto">Dez capturas dão três boas. Escolhes no fim.</p></div>
+<div class="cartao"><h3>Dá nome aos ficheiros</h3><p class="texto">«1-titulo», «2-jogo», «3-o-que-mudei»: encontras tudo à primeira.</p></div>
+</div>
+</div>
+<p class="rodape">Apresenta o teu jogo</p>
+<aside>No Mãos ao Ar!, a tecla P põe o jogo em pausa e a tecla F passa de ecrã inteiro para janela; nos outros jogos, vê as teclas no cimo do ficheiro. Atenção: a pausa escurece o ecrã e escreve PAUSA por cima, por isso às vezes é melhor capturar com o jogo a correr e ter um colega a carregar nas teclas da captura. Dá-lhes dez minutos e pede que mostrem as três escolhidas ao colega do lado.</aside>
+</section>
+<section id="canva-comecar" data-transition="fade">
+<div class="corpo">
+<div class="titulo">
+<p class="olho">PASSO 2 · CANVA</p>
+<h2>Começar a apresentação no Canva</h2>
+</div>
+<div class="passos">
+<div class="passo"><p class="numero">1</p><p class="texto">Abre <b>canva.com</b> e criar conta se ainda não tiveres.</p></div>
+<div class="passo"><p class="numero">2</p><p class="texto">Carrega em <b>Criar um design</b> e escolhe <b>Apresentação</b>.</p></div>
+<div class="passo"><p class="numero">3</p><p class="texto">Escolhe um modelo simples, com poucas cores e letra grande.</p></div>
+<div class="passo"><p class="numero">4</p><p class="texto">Dá um nome ao design: o do teu jogo.</p></div>
+<div class="passo"><p class="numero">5</p><p class="texto">Fica com cinco páginas: apaga as que sobram.</p></div>
+</div>
+</div>
+<p class="rodape">Apresenta o teu jogo</p>
+<aside>Antes da sessão, decide como entram: o Canva pede 13 anos para uma conta própria, por isso com os mais novos usa-se o Canva para a Educação, com uma turma criada por ti, ou uma conta partilhada do centro. Os nomes dos botões podem mudar um pouco conforme a versão e a língua do Canva; faz os cinco passos no projetor, devagar, e só depois os deixes começar. O Canva guarda sozinho: não há botão de guardar.</aside>
+</section>
+<section id="canva-capturas" data-transition="fade">
+<div class="corpo">
+<div class="titulo">
+<p class="olho">PASSO 2 · CANVA</p>
+<h2>Pôr as capturas nos diapositivos</h2>
+</div>
+<div class="passos">
+<div class="passo"><p class="numero">1</p><p class="texto">No menu do lado esquerdo, abre <b>Carregamentos</b>.</p></div>
+<div class="passo"><p class="numero">2</p><p class="texto">Carrega em <b>Carregar ficheiros</b> e escolhe as tuas capturas.</p></div>
+<div class="passo"><p class="numero">3</p><p class="texto">Arrasta cada imagem para o diapositivo onde a queres.</p></div>
+<div class="passo"><p class="numero">4</p><p class="texto">Puxa por um canto para a aumentar: quanto maior, melhor.</p></div>
+<div class="passo"><p class="numero">5</p><p class="texto">Escreve o título por cima ou ao lado, nunca em cima do jogo.</p></div>
+</div>
+</div>
+<p class="rodape">Apresenta o teu jogo</p>
+<aside>Há um atalho: arrastar o ficheiro da pasta diretamente para a página do Canva, ou colar com Ctrl + V uma captura acabada de tirar. Erro habitual: puxar pelo lado da imagem em vez do canto, o que a corta em vez de a aumentar. Lembra a estrutura dos cinco diapositivos e pede que ponham primeiro as imagens todas e só depois o texto.</aside>
+</section>
+<section id="bom-diapositivo" data-transition="fade">
+<div class="corpo">
+<div class="titulo">
+<p class="olho">PASSO 2 · CANVA</p>
+<h2>Como é um diapositivo que se lê bem?</h2>
+</div>
+<div class="linha">
+<div class="cartao forte"><p class="rotulo">ASSIM SIM</p><h3>Uma ideia de cada vez</h3><p class="texto">Uma imagem grande do jogo.</p><p class="texto">Um título curto, com letra que se lê do fundo da sala.</p><p class="texto">As mesmas cores e a mesma letra em todos.</p></div>
+<div class="cartao"><p class="rotulo">ASSIM NÃO</p><h3>Tudo ao mesmo tempo</h3><p class="texto">Um parágrafo inteiro para ler em voz alta.</p><p class="texto">Quatro imagens pequenas, que ninguém vê.</p><p class="texto">Cores e letras diferentes em cada página.</p></div>
+</div>
+</div>
+<p class="rodape">Apresenta o teu jogo</p>
+<aside>O diapositivo mostra, tu explicas: se o texto diz tudo, ninguém te ouve. Teste rápido: afastar-se três passos do ecrã e ver se ainda se lê o título. Pede a cada par que troque de lugar e diga uma coisa a melhorar na apresentação do outro, com simpatia e sem mexer no rato do colega.</aside>
+</section>
+<section id="apresentar" data-transition="fade">
+<div class="corpo">
+<div class="titulo">
+<p class="olho">PASSO 3 · APRESENTAR</p>
+<h2>Falar para a sala</h2>
+</div>
+<div class="grelha">
+<div class="cartao"><h3>Olha para as pessoas</h3><p class="texto">O ecrã está atrás de ti. Quem te ouve está à frente.</p></div>
+<div class="cartao"><h3>Conta, não leias</h3><p class="texto">Diz por palavras tuas o que a imagem mostra.</p></div>
+<div class="cartao"><h3>Fala devagar e alto</h3><p class="texto">Com nervos, toda a gente acelera. Respira entre diapositivos.</p></div>
+<div class="cartao quente"><h3>Acaba com uma frase</h3><p class="texto">«Este é o meu jogo. Têm perguntas?»</p></div>
+</div>
+</div>
+<p class="rodape">Apresenta o teu jogo</p>
+<aside>No Canva, o botão Apresentar fica no canto de cima, à direita; as setas do teclado mudam de diapositivo e a tecla Esc sai. Diz-lhes que os nervos são normais e que passam ao segundo diapositivo. Quem quiser pode abrir o jogo no fim e jogar dez segundos: mostrar o jogo a funcionar vale mais do que qualquer imagem.</aside>
+</section>
+<section id="ensaiar" data-transition="fade">
+<div class="corpo">
+<div class="titulo">
+<p class="olho">PASSO 3 · APRESENTAR</p>
+<h2>Ensaiar antes de apresentar</h2>
+</div>
+<div class="linha">
+<div class="cartao"><p class="numero">1</p><h3>Mede o tempo</h3><p class="texto">Apresenta ao teu par com um cronómetro. O objetivo são dois minutos.</p></div>
+<div class="cartao"><p class="numero">2</p><h3>Sabe a primeira frase</h3><p class="texto">Decora só o começo: «Olá, sou a Marta e este é o meu jogo.»</p></div>
+<div class="cartao"><p class="numero">3</p><h3>Pede uma pergunta</h3><p class="texto">O teu par faz-te uma pergunta sobre o jogo. Treinas a resposta.</p></div>
+</div>
+<p>Depois trocam: quem ouviu passa a apresentar.</p>
+</div>
+<p class="rodape">Apresenta o teu jogo</p>
+<aside>Dez minutos em pares, cinco para cada um. Passa pelas mesas e ouve as primeiras frases. Quem passar muito dos dois minutos está a ler ou a explicar demais: pede-lhe que corte uma coisa. A pergunta do par é o melhor treino para as perguntas da sala.</aside>
+</section>
+<section id="desafio" class="escuro capa">
+<div class="corpo">
+<p class="olho">O DESAFIO</p>
+<h1>Agora és tu, Digger</h1>
+<p class="lead">Três capturas de ecrã, cinco diapositivos e dois minutos para mostrares o teu jogo.</p>
+<p class="lead">No fim, a sala faz-te uma pergunta.</p>
+</div>
+<p class="rodape">Centro de Inovação Carlos Fiolhais · Universo CODE</p>
+<aside>Deixa este diapositivo no ecrã enquanto trabalham. Nas apresentações, pede à sala uma pergunta e um elogio para cada pessoa, e bate-se palmas a todos. Se o tempo não chegar para todos, os restantes apresentam no início da sessão seguinte.</aside>
+</section>
+</div>
+<div id="notas"></div>
+<div id="conta"></div>
+<script>
+var palco = document.getElementById("palco");
+var diapositivos = Array.prototype.slice.call(palco.children);
+var notas = document.getElementById("notas");
+var conta = document.getElementById("conta");
+var atual = 0;
+
+function ajustar() {
+  var escala = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  palco.style.transform = "scale(" + escala + ") translate(-50%, -50%)";
+}
+
+function mostrar() {
+  diapositivos.forEach(function (d, i) { d.classList.toggle("atual", i === atual); });
+  var nota = diapositivos[atual].querySelector("aside");
+  notas.textContent = nota ? nota.textContent : "";
+  conta.textContent = (atual + 1) + " / " + diapositivos.length;
+}
+
+function avancar() {
+  // Primeiro mostra o que ainda esta escondido neste diapositivo.
+  var escondido = diapositivos[atual].querySelector(".fragment:not(.visible)");
+  if (escondido) { escondido.classList.add("visible"); return; }
+  if (atual < diapositivos.length - 1) { atual += 1; mostrar(); }
+}
+
+function recuar() {
+  var visiveis = diapositivos[atual].querySelectorAll(".fragment.visible");
+  if (visiveis.length > 0) { visiveis[visiveis.length - 1].classList.remove("visible"); return; }
+  if (atual > 0) { atual -= 1; mostrar(); }
+}
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown" || e.key === "Enter") { avancar(); e.preventDefault(); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp" || e.key === "Backspace") { recuar(); e.preventDefault(); }
+  else if (e.key === "n" || e.key === "N") { notas.classList.toggle("visivel"); }
+  else if (e.key === "f" || e.key === "F") {
+    if (document.fullscreenElement) { document.exitFullscreen(); } else { document.documentElement.requestFullscreen(); }
+  }
+});
+palco.addEventListener("click", avancar);
+window.addEventListener("resize", ajustar);
+ajustar();
+mostrar();
+</script>
+</body>
+</html>

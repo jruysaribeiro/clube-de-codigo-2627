@@ -46,3 +46,11 @@ mais, para essa técnica se ver sem ruído à volta.
 traz-se só o bloco que faz falta.
 
 O `mvp-minimo.py` é a exceção: esse é mesmo para copiar inteiro.
+
+## A apresentação do jogo
+
+O `apresenta-o-teu-jogo.html` é uma apresentação para a sessão em que cada um
+prepara a sua: que capturas de ecrã tirar ao jogo (e com que teclas), como
+montar cinco diapositivos no Canva e como falar dois minutos para a sala.
+Abre-se num navegador, com dois cliques. Setas ou `Espaço` avançam, `N` mostra
+as notas para quem apresenta e `F` põe em ecrã inteiro.
