@@ -82,6 +82,16 @@ p { font-size: 32px; line-height: 1.35; font-weight: 400; }
 .escuro .olho { color: var(--laranja-inovacao); }
 .capa .corpo { gap: 56px; }
 
+.exemplo { background: #0B0818; color: #F0F0FF; }
+.exemplo h2 { color: #F0F0FF; }
+.exemplo .olho { color: #32EBFF; }
+.exemplo .linha { gap: 48px; align-items: center; }
+.exemplo .captura { width: 1056px; height: 594px; object-fit: contain; border-radius: 14px; border: 4px solid #32EBFF; background: #07050F; }
+.exemplo .fala { flex: 1; display: flex; flex-direction: column; gap: 28px; }
+.exemplo .texto { font-size: 32px; line-height: 1.35; color: #F0F0FF; }
+.exemplo .destaque { font-size: 32px; line-height: 1.35; font-weight: 700; color: #FF6FBE; }
+.exemplo .rodape { color: #B9B4D6; }
+
 .tabela { width: 100%; font-size: 30px; color: var(--ink); }
 .tabela .cabeca { background: var(--azul-fiolhais); }
 .tabela .par { background: var(--nevoa); }
@@ -146,6 +156,98 @@ p { font-size: 32px; line-height: 1.35; font-weight: 400; }
 </div>
 <p class="rodape">Apresenta o teu jogo</p>
 <aside>Esta é a estrutura que vão seguir no Canva: convém deixá-la à vista, no quadro, enquanto trabalham. O diapositivo 4 é o que costuma dar mais orgulho: um erro que demorou a encontrar, um nível que não se conseguia passar. Diz-lhes que um problema resolvido vale mais do que um jogo perfeito.</aside>
+</section>
+<section id="exemplo" data-transition="fade">
+<div class="corpo">
+<div class="titulo">
+<p class="olho">UM EXEMPLO</p>
+<h2>A apresentação do FADO//NEON</h2>
+</div>
+<p>Os próximos cinco diapositivos são uma apresentação inteira, feita como a tua vai ser. Enquanto a vês, repara em três coisas.</p>
+<div class="linha">
+<div class="cartao"><p class="numero">1</p><h3>Uma imagem grande</h3><p class="texto">Cada diapositivo mostra uma captura do jogo.</p></div>
+<div class="cartao"><p class="numero">2</p><h3>Poucas palavras</h3><p class="texto">Um título curto e uma ou duas frases.</p></div>
+<div class="cartao"><p class="numero">3</p><h3>Uma ideia</h3><p class="texto">Cada diapositivo responde a uma pergunta só.</p></div>
+</div>
+</div>
+<p class="rodape">Apresenta o teu jogo</p>
+<aside>Apresenta os cinco diapositivos seguintes como se fosses um aluno: de pé, a olhar para a sala, cerca de vinte segundos em cada um. Pede a alguém que cronometre. As notas de cada diapositivo têm o que podes dizer. No fim pergunta: «A quais das quatro perguntas respondi? O que é que eu disse que não estava escrito?»</aside>
+</section>
+<section id="ex-titulo" class="exemplo" data-transition="fade">
+<div class="corpo">
+<p class="olho">EXEMPLO · DIAPOSITIVO 1 DE 5 · TÍTULO</p>
+<div class="linha">
+<img class="captura" src="apresenta-o-teu-jogo-imagens/1-titulo.png" alt="O ecrã de título do jogo FADO//NEON: o nome em letras grandes sobre uma grelha roxa, com a frase «um roguelite de saudade».">
+<div class="fala">
+<h2>FADO//NEON</h2>
+<p class="destaque">Um jogo de tiros, saudade e néon</p>
+<p class="texto">Apresentado por [o teu nome]</p>
+</div>
+</div>
+</div>
+<p class="rodape">A captura é o ecrã de título do jogo.</p>
+<aside>O que dizer: «Olá, sou o [nome] e este é o FADO//NEON. É um jogo de tiros visto de cima, todo feito em Python, sem uma única imagem: tudo o que veem é desenhado pelo código.» O que mostrar à sala depois: o primeiro diapositivo só tem o nome do jogo, quem apresenta e a melhor captura.</aside>
+</section>
+<section id="ex-como" class="exemplo" data-transition="fade">
+<div class="corpo">
+<p class="olho">EXEMPLO · DIAPOSITIVO 2 DE 5 · COMO SE JOGA</p>
+<div class="linha">
+<img class="captura" src="apresenta-o-teu-jogo-imagens/2-jogo.png" alt="O jogo a meio da onda 3: a nave do jogador dispara contra vários inimigos, com os corações e a pontuação no cimo do ecrã.">
+<div class="fala">
+<h2>Como se joga</h2>
+<p class="texto">Moves-te com WASD e disparas com as setas.</p>
+<p class="destaque">Ganha quem sobreviver a 10 ondas de inimigos.</p>
+</div>
+</div>
+</div>
+<p class="rodape">A captura é o jogo a meio da onda 3.</p>
+<aside>O que dizer: «A nave azul sou eu. Os inimigos aparecem em ondas, cada uma mais difícil do que a anterior. Tenho cinco corações, em cima à esquerda, e a pontuação está à direita. Se aguentar dez ondas, ganho.» O que mostrar à sala depois: apontei para a imagem enquanto falava, e as regras couberam em duas frases.</aside>
+</section>
+<section id="ex-meu" class="exemplo" data-transition="fade">
+<div class="corpo">
+<p class="olho">EXEMPLO · DIAPOSITIVO 3 DE 5 · O QUE É MEU</p>
+<div class="linha">
+<img class="captura" src="apresenta-o-teu-jogo-imagens/3-metralhadora.png" alt="O jogo com a mudança feita: a nave dispara uma rajada contínua de balas azuis, como uma metralhadora.">
+<div class="fala">
+<h2>O que mudei</h2>
+<p class="texto">No código, TEMPO_ENTRE_TIROS passou de 0.15 para 0.03.</p>
+<p class="destaque">A nave agora dispara como uma metralhadora.</p>
+</div>
+</div>
+</div>
+<p class="rodape">A captura é o jogo depois da mudança no código.</p>
+<aside>O que dizer: «No cimo do ficheiro há um número, o TEMPO_ENTRE_TIROS, que diz quantos segundos passam entre dois tiros. Estava em 0.15 e eu pus 0.03. Reparem na fila de balas: o jogo ficou mais fácil, e por isso a seguir subi o número de inimigos.» O que mostrar à sala depois: disse o que mudei, onde, e o que aconteceu. É o diapositivo mais importante dos cinco. (A captura foi mesmo tirada com o número mudado; a parte de subir os inimigos é só um exemplo do que se pode dizer.)</aside>
+</section>
+<section id="ex-dificil" class="exemplo" data-transition="fade">
+<div class="corpo">
+<p class="olho">EXEMPLO · DIAPOSITIVO 4 DE 5 · O MAIS DIFÍCIL</p>
+<div class="linha">
+<img class="captura" src="apresenta-o-teu-jogo-imagens/4-chefe.png" alt="O chefe do jogo, o Saudosista, na onda 5: o ecrã está cheio de balas cor-de-rosa e a nave dispara um laser azul contra ele.">
+<div class="fala">
+<h2>O mais difícil</h2>
+<p class="texto">O Saudosista, o chefe da onda 5, enche o ecrã de balas.</p>
+<p class="destaque">A investida atravessa-as: é com o Espaço.</p>
+</div>
+</div>
+</div>
+<p class="rodape">A captura é a luta com o chefe, na onda 5.</p>
+<aside>O que dizer: «Este é o Saudosista. Aparece na onda 5 e outra vez na 10. As bolas cor-de-rosa são as balas dele. Perdi muitas vezes aqui, até perceber que durante a investida nada me magoa: carrego no Espaço e atravesso as balas.» O que mostrar à sala depois: um problema e como se resolveu. Na apresentação deles, este diapositivo pode ser um erro no código que demorou a encontrar.</aside>
+</section>
+<section id="ex-seguir" class="exemplo" data-transition="fade">
+<div class="corpo">
+<p class="olho">EXEMPLO · DIAPOSITIVO 5 DE 5 · A SEGUIR</p>
+<div class="linha">
+<img class="captura" src="apresenta-o-teu-jogo-imagens/5-cartas.png" alt="O ecrã «Escolhe uma melhoria», entre duas ondas, com três cartas: Ginjinha, Elétrico 28 e Calçada.">
+<div class="fala">
+<h2>A seguir</h2>
+<p class="texto">Entre as ondas escolhe-se uma carta de melhoria.</p>
+<p class="destaque">Com mais uma semana, inventava uma carta nova.</p>
+<p class="texto">Este é o meu jogo. Têm perguntas?</p>
+</div>
+</div>
+</div>
+<p class="rodape">A captura é o ecrã das melhorias, entre duas ondas.</p>
+<aside>O que dizer: «Entre duas ondas, o jogo dá-me três cartas e eu escolho uma: balas que fazem ricochete, mais velocidade… Se tivesse mais uma semana, inventava uma carta minha. Este é o meu jogo. Têm perguntas?» O que mostrar à sala depois: a apresentação acaba com uma frase dita em voz alta, e não com um diapositivo a dizer «Fim». Pergunta quanto tempo demorou: o objetivo eram dois minutos.</aside>
 </section>
 <section id="momentos" data-transition="fade">
 <div class="corpo">

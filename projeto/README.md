@@ -54,3 +54,8 @@ prepara a sua: que capturas de ecrã tirar ao jogo (e com que teclas), como
 montar cinco diapositivos no Canva e como falar dois minutos para a sala.
 Abre-se num navegador, com dois cliques. Setas ou `Espaço` avançam, `N` mostra
 as notas para quem apresenta e `F` põe em ecrã inteiro.
+
+Lá dentro há um exemplo completo: a apresentação do FADO//NEON em cinco
+diapositivos, com capturas verdadeiras do jogo (estão na pasta
+`apresenta-o-teu-jogo-imagens/`, que tem de ficar ao lado do ficheiro). As
+notas de cada diapositivo do exemplo dizem o que se pode dizer em voz alta.
