@@ -63,6 +63,16 @@ CAPAS = os.path.join(AQUI, "capas")       # a fotografia de cada jogo, para o ca
 # mostrar, com o mesmo nome (galo.png). Usam-se tal como estao, ou serve de
 # comeco no editor de desenho. (Quem os desenha e o fazer_modelos.py.)
 MODELOS = os.path.join(AQUI, "modelos")
+# Os desenhos guardados: uma copia de cada imagem que alguma vez foi posta
+# num jogo neste computador (desenhada, escolhida, vinda num jogo guardado).
+# Ficam ca mesmo depois de a imagem ser tirada ou trocada, e aparecem no
+# editor de desenho ao lado dos modelos, para se poderem ir buscar.
+GUARDADOS = os.path.join(AQUI, ".desenhos")
+GUARDADOS_A_VISTA = 120           # quantos se mostram (os mais recentes)
+# A fabrica: as impressoes digitais de cada jogo tal como vai no repositorio,
+# agora e em todas as versoes anteriores (quem as faz e o fabrica/fazer.py).
+# Servem para trazer para a versao de agora um jogo guardado numa mais antiga.
+FABRICA = os.path.join(AQUI, "fabrica")
 # Imagens e sons: a pasta onde os jogos os procuram, como tem de ser o nome,
 # como comeca um ficheiro desses, e um nome de exemplo.
 FICHEIROS = {
@@ -71,7 +81,7 @@ FICHEIROS = {
     "som": (os.path.join(RAIZ, "comum", "assets", "sons"),
             re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,59}\.wav", re.IGNORECASE), b"RIFF", "explosao.wav"),
 }
-FICHEIRO_MAXIMO = 1500000         # bytes (a pagina ja os encolhe antes de os mandar)
+FICHEIRO_MAXIMO = 4000000         # bytes (a pagina ja os encolhe antes de os mandar)
 # Um jogo guardado e um zip: o ficheiro do jogo e, nestas pastas, as imagens
 # e os sons que ele usa.
 PASTAS_DO_ZIP = {"imagem": "imagens", "som": "sons"}
@@ -127,6 +137,10 @@ def trocar_ficheiro(provisorio, caminho):
             time.sleep(0.05)
 
 
+def impressao(conteudo):
+    return hashlib.sha1(conteudo).hexdigest()
+
+
 def escrever_bytes(caminho, conteudo):
     with open(caminho + ".novo", "wb") as f:
         f.write(conteudo)
@@ -148,6 +162,83 @@ def guardar_original(config):
     if not os.path.exists(destino):
         os.makedirs(ORIGINAIS, exist_ok=True)
         shutil.copyfile(caminho_do_jogo(config), destino)
+        return
+    # O jogo foi atualizado (uma pasta nova por cima da antiga) e ainda
+    # ninguem lhe mexeu: o original passa a ser o de agora. Sem isto, o
+    # "Repor o original" repunha bocados da versao antiga.
+    atual = ler_fabrica(config).get("atual")
+    if atual and marca_do_jogo(caminho_do_jogo(config)) == atual and marca_do_jogo(destino) != atual:
+        shutil.copyfile(caminho_do_jogo(config), destino)
+
+
+# --- A fabrica: o jogo como vai no repositorio ---
+
+def ler_fabrica(config):
+    # {"atual": a impressao digital do ficheiro do jogo como vai agora no
+    # repositorio, "versoes": [{"marcas": [...], "chaves": {...}}, ...]}, ou
+    # {} se nao houver (ve o juntar.py, "atualizar").
+    caminho = os.path.join(FABRICA, os.path.splitext(os.path.basename(config.FICHEIRO))[0] + ".json")
+    try:
+        with open(caminho, encoding="utf-8") as f:
+            dados = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return dados if isinstance(dados, dict) else {}
+
+
+def marca_do_jogo(caminho):
+    try:
+        fonte, _ = ler(caminho)
+    except (OSError, UnicodeDecodeError):
+        return None
+    return impressao(fonte.encode("utf-8"))
+
+
+def jogo_de_fabrica(config):
+    # O codigo do jogo tal como vai agora no repositorio, sem nada mudado, ou
+    # None se neste computador ja nao houver uma copia assim. (Procura-se no
+    # original guardado e no proprio ficheiro do jogo.)
+    atual = ler_fabrica(config).get("atual")
+    if not atual:
+        return None
+    # A Oficina traz uma copia dele (quem a faz e o fabrica/fazer.py): assim
+    # nao depende de como esta o ficheiro do jogo neste computador. Se faltar,
+    # serve o original guardado ou o proprio jogo, se ainda estiverem iguais.
+    copia = os.path.join(FABRICA, os.path.basename(config.FICHEIRO) + ".fabrica")
+    for caminho in (copia, caminho_do_original(config), caminho_do_jogo(config)):
+        if os.path.exists(caminho) and marca_do_jogo(caminho) == atual:
+            return ler(caminho)[0]
+    return None
+
+
+# --- Os desenhos guardados ---
+
+def guardar_desenho(nome, conteudo):
+    # Uma copia desta imagem na pasta dos desenhos guardados. O nome leva a
+    # impressao digital: a mesma imagem nao se guarda duas vezes (so passa
+    # para a frente), e duas diferentes com o mesmo nome ficam as duas.
+    try:
+        if not conteudo.startswith(FICHEIROS["imagem"][2]):
+            return
+        corpo = re.sub(r"[^A-Za-z0-9_-]", "", os.path.splitext(str(nome))[0])[:40] or "desenho"
+        destino = os.path.join(GUARDADOS, corpo + "--" + impressao(conteudo)[:10] + ".png")
+        os.makedirs(GUARDADOS, exist_ok=True)
+        if os.path.exists(destino):
+            os.utime(destino, None)
+        else:
+            escrever_bytes(destino, conteudo)
+    except OSError:
+        pass             # nao se guardou a copia: a imagem do jogo fica na mesma
+
+
+def guardar_desenho_de(caminho):
+    # O mesmo, para uma imagem que esta numa pasta e vai ser tirada ou trocada.
+    try:
+        if os.path.isfile(caminho) and os.path.getsize(caminho) <= FICHEIRO_MAXIMO:
+            with open(caminho, "rb") as f:
+                guardar_desenho(os.path.basename(caminho), f.read())
+    except OSError:
+        pass
 
 
 # --- A base: o jogo de onde se partiu ---
@@ -160,10 +251,6 @@ BASES = os.path.join(AQUI, ".bases")
 
 def caminho_da_base(config):
     return os.path.join(BASES, os.path.basename(config.FICHEIRO))
-
-
-def impressao(conteudo):
-    return hashlib.sha1(conteudo).hexdigest()
 
 
 def ficheiros_do_jogo(fonte):
@@ -789,6 +876,9 @@ class Sessao:
         # a que estiver escolhida.
         self.imagens = (regiao or {}).get("imagens") or []
         self.imagem = regiao.get("imagem") if regiao else None
+        # Um fundo: [largura, altura] do ecra do jogo. A imagem guarda-se com
+        # essa forma, e nao pequena e quadrada como a de um boneco.
+        self.fundo = (regiao or {}).get("fundo")
         if self.imagens:
             self.qual_imagem = min(self.qual_imagem, len(self.imagens) - 1)
             self.imagem = self.imagens[self.qual_imagem]["ficheiro"]
@@ -837,6 +927,8 @@ class Sessao:
         estado = self.estado_do_ficheiro("imagem")
         if estado is not None and not estado["erro"]:
             estado["modelo"] = os.path.isfile(os.path.join(MODELOS, estado["nome"]))
+        if estado is not None and getattr(self, "fundo", None):
+            estado["fundo"] = self.fundo
         if estado is not None and len(self.imagens) > 1:
             estado["opcoes"] = [imagem["nome"] for imagem in self.imagens]
             estado["qual"] = self.qual_imagem
@@ -860,20 +952,28 @@ class Sessao:
         if self.viva():
             self.dizer({"tipo": "imagens"})
 
-    def por_ficheiro(self, tipo, dados):
+    def por_ficheiro(self, tipo, dados, guardado=None):
         # A pagina manda sempre um PNG pequeno (ou um WAV curto), em base64.
+        # Ou, em vez dele, o nome de um desenho guardado: vai tal como esta.
         with self.tranca:
             caminho = self.caminho_do_ficheiro(tipo)
             pasta, _, inicio, _ = FICHEIROS[tipo]
-            try:
-                conteudo = base64.b64decode(str(dados or ""), validate=True)
-            except ValueError:
-                raise Falha("O ficheiro chegou estragado. Tenta outra vez.")
+            if tipo == "imagem" and guardado is not None:
+                conteudo = self.ler_guardado(guardado)
+            else:
+                try:
+                    conteudo = base64.b64decode(str(dados or ""), validate=True)
+                except ValueError:
+                    raise Falha("O ficheiro chegou estragado. Tenta outra vez.")
             if not conteudo.startswith(inicio) or (tipo == "som" and conteudo[8:12] != b"WAVE"):
                 raise Falha("Isso não é " + ("uma imagem" if tipo == "imagem" else "um som") + " que eu saiba ler.")
             if len(conteudo) > FICHEIRO_MAXIMO:
                 raise Falha("Esse ficheiro é grande demais.")
             os.makedirs(pasta, exist_ok=True)
+            if tipo == "imagem":
+                # A que la estava e a nova ficam as duas nos desenhos guardados.
+                guardar_desenho_de(caminho)
+                guardar_desenho(os.path.basename(caminho), conteudo)
             escrever_bytes(caminho, conteudo)
             self.avisar_dos_ficheiros()
             # (A imagem leva tambem quais sao as outras imagens da coisa.)
@@ -883,6 +983,8 @@ class Sessao:
         with self.tranca:
             caminho = self.caminho_do_ficheiro(tipo)
             if os.path.isfile(caminho):
+                if tipo == "imagem":
+                    guardar_desenho_de(caminho)      # sai do jogo, mas nao se perde
                 os.remove(caminho)
             self.avisar_dos_ficheiros()
             # (A imagem leva tambem quais sao as outras imagens da coisa.)
@@ -911,7 +1013,24 @@ class Sessao:
         if meu in nomes:
             nomes.remove(meu)
             nomes.insert(0, meu)
-        return {"modelos": nomes, "meu": meu if meu in nomes else None}
+        return {"modelos": nomes, "meu": meu if meu in nomes else None, "guardados": self.guardados()}
+
+    def guardados(self):
+        # Os desenhos guardados neste computador, os mais recentes primeiro:
+        # [{"ficheiro", "nome" (o da imagem de onde veio)}].
+        try:
+            nomes = [nome for nome in os.listdir(GUARDADOS) if FICHEIROS["imagem"][1].fullmatch(nome)]
+            nomes.sort(key=lambda nome: os.stat(os.path.join(GUARDADOS, nome)).st_mtime_ns, reverse=True)
+        except OSError:
+            return []
+        return [{"ficheiro": nome, "nome": nome.rpartition("--")[0] or nome[:-4]} for nome in nomes[:GUARDADOS_A_VISTA]]
+
+    def ler_guardado(self, nome):
+        caminho = os.path.join(GUARDADOS, str(nome))
+        if not FICHEIROS["imagem"][1].fullmatch(str(nome)) or not os.path.isfile(caminho):
+            raise Falha("Esse desenho guardado não existe.")
+        with open(caminho, "rb") as f:
+            return f.read()
 
     def ler_modelo(self, nome):
         if not FICHEIROS["imagem"][1].fullmatch(str(nome)) or not os.path.isfile(os.path.join(MODELOS, str(nome))):
@@ -1149,6 +1268,11 @@ class Sessao:
             if len(escolhas) == 0:
                 raise Falha("Esse ficheiro não parece ser o " + config.NOME + ".")
             guardar_original(config)
+            # Um jogo guardado numa versao mais antiga do jogo: fica com o
+            # que a crianca fez, em cima do jogo de agora (ve o juntar.py).
+            atualizado = self.atualizar(config, fonte, base[0] if base is not None else None)
+            if atualizado is not None:
+                fonte = atualizado["fonte"]
             self.parar()
             self.config = None
             caminho = caminho_do_jogo(config)
@@ -1160,15 +1284,45 @@ class Sessao:
             for tipo, nome, conteudo in ficheiros:
                 pasta = FICHEIROS[tipo][0]
                 os.makedirs(pasta, exist_ok=True)
+                if tipo == "imagem":
+                    # A que la estava e a que chega ficam nos desenhos guardados.
+                    guardar_desenho_de(os.path.join(pasta, nome))
+                    guardar_desenho(nome, conteudo)
                 escrever_bytes(os.path.join(pasta, nome), conteudo)
             # De onde este jogo partiu: o que o zip disser ou, se nao disser
-            # (um jogo sozinho, ou um zip antigo), ele proprio.
-            if base is not None:
+            # (um jogo sozinho, ou um zip antigo), ele proprio. Um jogo que
+            # foi atualizado parte do jogo de agora.
+            if atualizado is not None:
+                guardar_base(config, atualizado["fabrica"])
+            elif base is not None:
                 guardar_base(config, base[0], base[1])
             else:
                 guardar_base(config, fonte)
             return {"ok": True, "imagens": len([f for f in ficheiros if f[0] == "imagem"]),
-                    "sons": len([f for f in ficheiros if f[0] == "som"])}
+                    "sons": len([f for f in ficheiros if f[0] == "som"]),
+                    "atualizado": atualizado["relato"] if atualizado is not None else None}
+
+    def atualizar(self, config, fonte, base):
+        # Devolve {"fonte", "fabrica", "relato"}, ou None se nao ha nada a
+        # atualizar (o jogo ja e desta versao) ou se nao da (e entao o jogo
+        # abre-se tal como veio, que tambem funciona).
+        if not getattr(config, "ATUALIZA_JOGOS_GUARDADOS", False):
+            return None
+        fabrica = jogo_de_fabrica(config)
+        versoes = ler_fabrica(config).get("versoes")
+        if fabrica is None or not isinstance(versoes, list) or len(versoes) == 0:
+            return None
+        try:
+            feito = modulo_de_juntar.atualizar(config, fabrica, versoes, base, fonte)
+            if feito is None:
+                return None
+            compile(feito["fonte"], config.FICHEIRO, "exec")
+            if len(config.escolhas(feito["fonte"])) == 0:
+                return None
+        except Exception:
+            return None
+        feito["fabrica"] = fabrica
+        return feito
 
     # --- Juntar jogos ---
 
@@ -1411,6 +1565,11 @@ class Pedido(BaseHTTPRequestHandler):
                 self.responder(200, sessao.ler_modelo(parametros.get("nome", [""])[0]), "image/png")
             except Falha as falha:
                 self.responder(404, {"falha": str(falha)})
+        elif url.path == "/api/guardado":
+            try:
+                self.responder(200, sessao.ler_guardado(parametros.get("nome", [""])[0]), "image/png")
+            except Falha as falha:
+                self.responder(404, {"falha": str(falha)})
         elif url.path == "/api/descarregar":
             self.tratar(lambda: sessao.descarregar(parametros.get("jogo", [""])[0]))
         else:
@@ -1505,7 +1664,7 @@ class Pedido(BaseHTTPRequestHandler):
         elif caminho == "/api/fechar":
             self.tratar(sessao.fechar)
         elif caminho in ("/api/imagem", "/api/som"):
-            self.tratar(lambda: sessao.por_ficheiro(caminho[5:], dados.get("dados")))
+            self.tratar(lambda: sessao.por_ficheiro(caminho[5:], dados.get("dados"), dados.get("guardado")))
         elif caminho in ("/api/tirar-imagem", "/api/tirar-som"):
             self.tratar(lambda: sessao.tirar_ficheiro(caminho[11:]))
         elif caminho == "/api/apagar":
@@ -1607,6 +1766,10 @@ def verificar():
         linha(True, config.NOME + ": " + str(coisas) + " coisas para mudar; abre em " + str(round(demorou, 1)) + " s.")
         if demorou > 8:
             linha(None, "Este computador é lento a abrir os jogos: da primeira vez a imagem demora a aparecer.")
+        if getattr(config, "ATUALIZA_JOGOS_GUARDADOS", False) and jogo_de_fabrica(config) is None:
+            linha(None, config.NOME + ": não há neste computador uma cópia do jogo como vai no repositório (ou "
+                        "falta correr o oficina/fabrica/fazer.py): os jogos guardados em versões antigas "
+                        "abrem-se como vieram, sem as novidades.")
         original = caminho_do_original(config)
         if os.path.exists(original) and ler(original)[0] != fonte:
             linha(None, config.NOME + ": neste computador o jogo já foi mudado (não é o original). "

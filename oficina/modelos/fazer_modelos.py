@@ -616,6 +616,71 @@ def padeira(t):
     t.caixa((200, 80, 80), 14, 12, 4, 1)
 
 
+@modelo("moinho.png")
+def moinho(t):
+    t.forma((236, 226, 204), [(11, 30), (13, 12), (19, 12), (21, 30)])       # a torre do moinho
+    t.forma((176, 70, 56), [(11, 13), (16, 6), (21, 13)])                    # o telhado
+    t.caixa(MADEIRA, 14, 24, 4, 6, 1)                                        # a porta
+    t.caixa((90, 140, 200), 15, 16, 2, 3)                                    # a janela
+    t.contornar()
+    for ponta in ((4, 3), (28, 3), (28, 21), (4, 21)):                       # as velas
+        t.linha(MADEIRA, (16, 12), ponta, 1)
+    for x, y in ((3, 2), (25, 2), (25, 18), (3, 18)):
+        t.caixa(BRANCO, x, y, 4, 5)
+    t.oval((246, 196, 60), 14, 10, 4, 4)                                     # o eixo, a brilhar como ouro
+
+
+@modelo("quartel.png")
+def quartel(t):
+    verde = (90, 170, 120)
+    t.forma(verde, [(3, 28), (16, 6), (29, 28)])                             # a tenda
+    t.forma(escurecer(verde, 40), [(13, 28), (16, 14), (19, 28)])            # a entrada
+    t.caixa(escurecer(MADEIRA, 20), 2, 28, 28, 3, 1)
+    t.linha(MADEIRA, (16, 6), (16, 0), 1)                                    # o mastro
+    t.forma((214, 52, 52), [(17, 0), (24, 2), (17, 5)])                      # a bandeira
+    t.contornar()
+    t.caixa(BRANCO, 7, 22, 3, 3)                                             # um escudo a porta
+    t.caixa(BRANCO, 22, 22, 3, 3)
+
+
+@modelo("miliciano.png")
+def miliciano(t):
+    verde = (90, 170, 120)
+    t.caixa(verde, 10, 14, 12, 11, 2)                                        # o gibao
+    t.caixa(escurecer(verde, 40), 11, 25, 4, 6)                              # as pernas
+    t.caixa(escurecer(verde, 40), 17, 25, 4, 6)
+    t.oval(PELE, 11, 4, 10, 11)
+    t.oval(ACO, 10, 1, 12, 8)                                                # o capacete
+    t.caixa(ACO, 10, 6, 12, 2)
+    t.linha(MADEIRA, (26, 2), (26, 30), 1)                                   # a lanca
+    t.forma(ACO, [(24, 5), (26, 0), (28, 5)])
+    t.oval(BRANCO, 3, 14, 9, 11)                                             # o escudo
+    t.oval((214, 52, 52), 6, 17, 3, 5)
+    t.contornar()
+    t.caixa(PRETO, 14, 10, 1, 2)
+    t.caixa(PRETO, 18, 10, 1, 2)
+
+
+@modelo("castelo.png")
+def castelo(t):
+    t.caixa(PEDRA, 4, 14, 24, 17, 1)                                         # a muralha
+    t.caixa(escurecer(PEDRA, 30), 4, 27, 24, 4)
+    for x in (4, 10, 16, 22):                                                # as ameias
+        t.caixa(PEDRA, x, 10, 5, 5)
+    t.caixa(clarear(PEDRA, 20), 1, 8, 7, 23, 1)                              # as duas torres
+    t.caixa(clarear(PEDRA, 20), 24, 8, 7, 23, 1)
+    for x in (1, 24):
+        t.caixa(clarear(PEDRA, 20), x, 5, 2, 4)
+        t.caixa(clarear(PEDRA, 20), x + 5, 5, 2, 4)
+    t.caixa((70, 46, 30), 12, 20, 8, 11, 3)                                  # o portao
+    t.linha(MADEIRA, (16, 10), (16, 1), 1)                                   # a bandeira
+    t.forma((40, 90, 200), [(17, 1), (24, 3), (17, 6)])
+    t.contornar()
+    t.caixa(PRETO, 3, 14, 2, 4)                                              # as seteiras
+    t.caixa(PRETO, 27, 14, 2, 4)
+    t.caixa(escurecer(MADEIRA, 30), 15, 21, 2, 10)
+
+
 # =====================================================================
 #                           MAOS AO AR!
 # Olham para a direita: o jogo vira-os quando andam para a esquerda. O jogo

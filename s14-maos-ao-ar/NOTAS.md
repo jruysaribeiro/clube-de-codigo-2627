@@ -149,6 +149,21 @@ O ficheiro tem o mesmo formato do Halloween: **«MEXE SÓ AQUI»** em cima,
 - Guardar o recorde de estrelas num ficheiro.
 - Duas mãos, dois jogadores (`num_hands=2` em `ligar_camara()`).
 
+## Pedido pelos Diggers (dezembro)
+
+- **Um herói maior (ou mais pequeno).** `TAMANHO_DO_HEROI`, ao lado de
+  `IMAGEM_DO_HEROI`: 1 é o de sempre, 2 é o dobro, 0.5 é metade (entre 0.3 e
+  3). Cresce a imagem, o robot desenhado e a caixa com que ele bate nas
+  coisas. Acima de 1.1 já não passa onde só há um quadrado de altura, e há
+  níveis que ficam sem saída: é uma boa conversa.
+- **Outro fundo.** Cada mundo tem `"fundo": "fundo-prado.png"`. Se esse PNG
+  existir em `comum/assets/imagens/`, vê-se essa imagem em vez do céu, dos
+  montes e das estrelas, esticada até ao tamanho do ecrã (960 por 576). Na
+  Oficina: abre-se o mundo e usam-se os botões por cima do código.
+
+> «Com o Faísca a dobrar, que níveis é que deixam de se conseguir passar?
+> Mudava-se o herói ou mudava-se o nível?»
+
 ## Todos ao molho: de 1 a 4 jogadores
 
 ```

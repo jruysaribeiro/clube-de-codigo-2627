@@ -15,6 +15,11 @@ import blocos
 from jogos import bicharada as base
 
 NOME = "O Cerco"
+# Um jogo guardado numa versao mais antiga deste jogo e trazido para a de
+# agora quando se abre: fica o que a crianca fez, em cima do jogo novo (ve
+# "atualizar" no juntar.py). So se liga nos jogos em que o codigo antigo das
+# criancas (regras, desenhos, fichas) continua a funcionar no jogo novo.
+ATUALIZA_JOGOS_GUARDADOS = True
 FICHEIRO = "s13-o-cerco/o-cerco.py"
 DESCRICAO = "Um tower defense. Guimarães, 1128."
 
@@ -25,7 +30,7 @@ DESCRICAO = "Um tower defense. Guimarães, 1128."
 #   "podes"   o que aqui se pode fazer
 #   "nao"     o que nao da, ou da asneira
 INSTRUCOES = {
-    "joga": "As teclas 1, 2, 3 e 4 escolhem a torre, e um clique na relva constrói-a. Espaço manda vir a onda "
+    "joga": "As teclas 1 a 6 escolhem a torre, e um clique na relva constrói-a. Espaço manda vir a onda "
             "seguinte. Com uma torre escolhida, U melhora-a e V vende-a. F põe o jogo a dobrar e P faz pausa. "
             "Perdes se os inimigos chegarem ao castelo vezes demais.",
     "comeca": [
@@ -40,7 +45,12 @@ INSTRUCOES = {
         "Mudar os números, as cores e os nomes dos inimigos e das torres.",
         "Criar inimigos, torres e ondas novas, e apagar os que não queres.",
         "Desenhar outro caminho. A entrada (E) pode ficar em qualquer borda: os inimigos entram por aí.",
-        "Dar uma imagem e um som teus a cada inimigo e a cada torre.",
+        "Dar uma imagem e um som teus a cada inimigo e a cada torre, e trocar o castelo por outra coisa "
+        "(em Desenhos, «O castelo»).",
+        "Torres que não atacam: o Moinho dá ouro e o Quartel manda soldados teus para o caminho.",
+        "Fogo e gelo: uma torre com \"chamas\" ou \"gelo\" na ficha deixa os inimigos a arder ou congelados. "
+        "E um inimigo com \"atordoa\" deixa as tuas torres tontas.",
+        "Mudar o aspeto das explosões, dos círculos e do aviso de cada onda (em Desenhos).",
         "Mudar as regras: quem a torre ataca, quanto custa melhorar, quanto ouro dá uma onda.",
         "Escrever nos Acontecimentos o que acontece quando um inimigo cai, quando começa uma onda...",
     ],
@@ -55,13 +65,15 @@ INSTRUCOES = {
 
 # Uma frase por grupo, para a pagina do jogo dizer o que la ha.
 SOBRE_OS_GRUPOS = {
-    "Inimigos": "Vida, velocidade, cor, tamanho. Podes pôr uma imagem tua.",
-    "Torres": "Custo, alcance, dano, efeito. Podes pôr uma imagem tua.",
+    "Inimigos": "Vida, velocidade, cor, tamanho. Podes pôr uma imagem tua, que se vira conforme o caminho.",
+    "Torres": "Custo, alcance, dano, efeito. Há torres que dão ouro e torres que invocam soldados. "
+              "Podes pôr uma imagem tua.",
     "Mapa": "O caminho, desenhado com letras.",
     "Ondas": "Que inimigos vêm em cada onda, e quantos. Cada onda abre sozinha, e há a lista de todas.",
     "Regras do jogo": "Aqui mudas a maneira como o jogo se comporta, no combate e nas contas: é programar a sério.",
     "Acontecimentos": "Estão vazios: o que lá escreveres passa a acontecer nesse momento. É aqui que se inventa.",
-    "Desenhos": "Como se desenha uma torre, um inimigo, o mapa, o castelo e um projétil.",
+    "Desenhos": "Como se desenha uma torre, um inimigo, o mapa, o castelo (que pode ser uma imagem tua), "
+                "um projétil, as explosões, o fogo e o gelo.",
 }
 
 # Os grupos onde se pode criar uma coisa nova, e o que diz o botao.
@@ -72,8 +84,10 @@ QUE_FAZER = "O que posso fazer aqui?"
 
 # Pedidos ja escritos para o ajudante, para se perceber o que se pode pedir.
 SUGESTOES = {
-    "inimigo": ["Põe-no mais rápido mas com menos vida", "Muda-lhe a cor para verde", "O que quer dizer cada número?"],
-    "torre": ["Faz esta torre disparar mais depressa", "Dá-lhe mais alcance, mas mais cara", "O que faz o efeito?"],
+    "inimigo": ["Põe-no mais rápido mas com menos vida", "Faz este inimigo atordoar as torres que estão perto",
+                "O que quer dizer cada número?"],
+    "torre": ["Faz esta torre disparar mais depressa", "Faz esta torre congelar os inimigos durante um segundo",
+              "O que faz o efeito?"],
     "mapa": ["Como é que desenho um caminho novo?", "O que quer dizer cada letra?"],
     "escolher_alvo": ["Faz as torres atacarem o inimigo com menos vida", "Faz as torres atacarem o que está mais perto",
                       "Explica-me esta função linha a linha"],
@@ -107,6 +121,14 @@ SUGESTOES = {
                          "Explica-me este desenho linha a linha"],
     "desenhar_projetil": ["Faz as setas compridas em vez de bolinhas", "Faz a pedra do Trabuco cinzenta",
                           "Explica-me este desenho linha a linha"],
+    "desenhar_aliado": ["Dá uma espada ao soldado", "Faz o soldado maior", "Explica-me este desenho linha a linha"],
+    "desenhar_estado": ["Faz as chamas verdes", "Põe fumo cinzento por cima de quem arde",
+                        "Explica-me este desenho linha a linha"],
+    "desenhar_explosao": ["Faz a explosão azul", "Põe mais faíscas na explosão", "Explica-me este desenho linha a linha"],
+    "desenhar_circulo": ["Faz dois anéis, um dentro do outro", "Faz o anel mais grosso",
+                         "Explica-me este desenho linha a linha"],
+    "desenhar_aviso_da_onda": ["Põe uma faixa escura por trás das letras", "Na última onda escreve CUIDADO!",
+                               "Explica-me este desenho linha a linha"],
     "ao_comecar_onda": ["Dá 50 de ouro de 3 em 3 ondas", "Mostra um texto a dizer o número da onda", "O que posso fazer aqui?"],
     "ao_cair_inimigo": ["Quando um inimigo cai, rebenta e magoa os que estão perto",
                         "Um Aríete que ao cair larga dois Soldados", "O que posso fazer aqui?"],
@@ -123,6 +145,9 @@ SUGESTOES = {
 }
 
 EFEITOS = ["tiro", "explosao", "area", "golpe"]
+# As torres que nao atacam. So num jogo que as saiba por a trabalhar (os
+# jogos guardados antes de elas existirem nao tem a funcao "trabalhar").
+EFEITOS_QUE_TRABALHAM = ["ouro", "invocar"]
 
 # As regras: funcoes do jogo que se podem mudar. Para cada uma, o titulo que
 # aparece na Oficina, e o que ela recebe (o jogo chama-a assim, por isso nao
@@ -168,8 +193,17 @@ DESENHOS = {
     "desenhar_quadrado": ("Um quadrado do mapa", ["letra", "coluna", "linha"]),
     "desenhar_castelo": ("O castelo", ["x", "y"]),
     "desenhar_projetil": ("Um projétil", ["projetil"]),
+    "desenhar_aliado": ("Um soldado teu", ["aliado"]),
+    "desenhar_estado": ("Um inimigo a arder ou congelado", ["inimigo"]),
+    "desenhar_explosao": ("Uma explosão", ["efeito"]),
+    "desenhar_circulo": ("Um círculo que cresce", ["efeito"]),
+    "desenhar_aviso_da_onda": ("O aviso de uma onda", ["efeito"]),
 }
 INICIO_DOS_DESENHOS = "# --- Os desenhos ---"
+# Os desenhos que os jogos guardados em versoes mais antigas nao tem: podem
+# faltar sem ser um erro.
+SO_NAS_VERSOES_NOVAS = ["desenhar_aliado", "desenhar_estado", "desenhar_explosao", "desenhar_circulo",
+                        "desenhar_aviso_da_onda"]
 
 # tipo da escolha -> (as funcoes desse tipo, o grupo onde aparecem, as
 # explicacoes gerais que se juntam a ajuda de cada uma)
@@ -220,7 +254,18 @@ DICAS_DAS_FUNCOES = {
                  "veres o teu acontecimento a acontecer. Tira o pass e escreve o que queres que aconteça.",
     "desenhar_quadrado": "Isto é o desenho de cada quadrado do mapa: muda-o e vês logo, no mapa todo e aumentado "
                          "no canto, uma letra de cada vez.",
-    "desenhar_castelo": "Isto é o desenho do castelo: muda-o e vês logo, no fim do caminho e aumentado no canto.",
+    "desenhar_castelo": "Isto é o desenho do castelo: muda-o e vês logo, no fim do caminho e aumentado no canto. "
+                        "Com os botões por cima do código pões uma imagem tua no lugar dele.",
+    "desenhar_aliado": "Isto é o desenho dos soldados que o Quartel manda para o caminho: muda-o e vês logo, "
+                       "no jogo e aumentado no canto.",
+    "desenhar_estado": "Isto desenha-se por cima de um inimigo a arder ou congelado. No palco os inimigos vão "
+                       "ficando ora a arder, ora congelados, para veres os dois.",
+    "desenhar_explosao": "Isto é o desenho de uma explosão: muda-o e vês logo, quando a pedra do Trabuco rebenta "
+                         "e, sem parar, aumentado no canto.",
+    "desenhar_circulo": "Isto é o desenho dos círculos que crescem (a onda do Caldeirão, um inimigo a cair): "
+                        "muda-o e vês logo, no jogo e aumentado no canto.",
+    "desenhar_aviso_da_onda": "Isto é o desenho das letras que aparecem quando começa uma onda. No palco o aviso "
+                              "aparece de dois em dois segundos, para veres o que mudaste.",
     "desenhar_projetil": "Isto é o desenho das setas e das pedras: muda-o e vês logo, no jogo e aumentado no canto "
                          "(ora uma seta, ora uma pedra).",
 }
@@ -289,7 +334,8 @@ def regiao(fonte, escolha):
                 ajuda = ajuda + "\n\n" + geral
         return {"inicio": no.lineno, "fim": no.end_lineno, "ajuda": ajuda,
                 "dica": DICAS_DAS_FUNCOES.get(numero, DICAS[tipo]),
-                "titulo": funcoes[numero][0], "imagem": None, "som": None, "sugestoes": SUGESTOES[numero]}
+                "titulo": funcoes[numero][0], "imagem": _imagem_escrita(no) if tipo == "desenho" else None,
+                "som": None, "sugestoes": SUGESTOES[numero]}
     nomes = {"inimigo": "INIMIGOS", "torre": "TORRES", "mapa": "MAPA", "ondas": "ONDAS", "onda": "ONDAS"}
     if tipo not in nomes:
         return None
@@ -321,7 +367,22 @@ def regiao(fonte, escolha):
     ficha = blocos.valor_da_entrada(no, int(numero))
     resposta.update(inicio=inicio, fim=fim, titulo=titulo or escolha,
                     imagem=blocos.valor_da_chave(ficha, "imagem"), som=blocos.valor_da_chave(ficha, "som"))
+    # Uma torre que invoca soldados tem duas imagens: a dela e a deles.
+    do_aliado = blocos.valor_da_chave(ficha, "imagem_aliado") if tipo == "torre" else None
+    if isinstance(do_aliado, str) and isinstance(resposta["imagem"], str):
+        resposta["imagens"] = [{"nome": "A torre", "ficheiro": resposta["imagem"]},
+                               {"nome": "O soldado dela", "ficheiro": do_aliado}]
     return resposta
+
+
+def _imagem_escrita(no):
+    # O nome do primeiro PNG escrito dentro de uma funcao de desenho (o
+    # "castelo.png" do desenhar_castelo): e a imagem que essa funcao mostra, e
+    # a Oficina deixa escolhe-la ou desenha-la.
+    for parte in ast.walk(no):
+        if isinstance(parte, ast.Constant) and isinstance(parte.value, str) and parte.value.lower().endswith(".png"):
+            return parte.value
+    return None
 
 
 # =====================================================================
@@ -490,7 +551,7 @@ def juntar_acabar(estado, fonte, ordem):
                     base._trocar_no(linhas, base._no_da_chave(a_mais[0], "inimigo"), '"' + str(existem[0]) + '"', trocas)
                 feito = True
         if not feito:
-            return fonte
+            return _acertar_teclas(fonte)
         nova = base._aplicar(linhas, cortes, trocas)
         try:
             ast.parse(nova)
@@ -498,6 +559,33 @@ def juntar_acabar(estado, fonte, ordem):
             return fonte
         fonte = nova
     return fonte
+
+
+def _acertar_teclas(fonte):
+    # Depois de juntar (ou de atualizar um jogo guardado) as torres podem ter
+    # ficado com teclas que ja nao batem com o lugar delas: duas com a mesma,
+    # ou a quinta torre com a tecla 6. Cada torre com uma tecla de numero fica
+    # com a do lugar em que esta, que e o numero que aparece na barra de baixo.
+    try:
+        no = blocos.instrucao(ast.parse(fonte), "TORRES")
+    except SyntaxError:
+        return fonte
+    partes = (blocos.entradas(no) if no is not None else None) or []
+    linhas = fonte.split("\n")
+    trocas = []
+    for lugar, (parte, _, _) in enumerate(partes):
+        tecla = base._no_da_chave(parte, "tecla") if isinstance(parte, ast.Dict) else None
+        if isinstance(tecla, ast.Attribute) and re.fullmatch(r"K_[1-9]", tecla.attr) and lugar < 9 \
+                and tecla.attr != "K_" + str(lugar + 1) and tecla.lineno == tecla.end_lineno:
+            base._trocar_no(linhas, tecla, "pygame.K_" + str(lugar + 1), trocas)
+    if not trocas:
+        return fonte
+    nova = base._aplicar(linhas, [], trocas)
+    try:
+        ast.parse(nova)
+    except SyntaxError:
+        return fonte
+    return nova
 
 
 def apagar(fonte, escolha):
@@ -676,6 +764,20 @@ def _ver_maximo(ficha, quem, chave, maximo, problemas):
         problemas.append(quem + ': "' + chave + '" é grande demais para o ecrã. O máximo é ' + str(maximo) + ".")
 
 
+def _ver_se_ha(ficha, quem, chaves, maximo, problemas):
+    # Coisas que uma ficha pode ter ou nao ("chamas", "gelo", "atordoa"...):
+    # se la estiverem, tem de ser numeros que o jogo aguente.
+    for chave in chaves:
+        if chave not in ficha:
+            continue
+        if not _numero(ficha[chave]):
+            problemas.append(quem + ': "' + chave + '" tem de ser um número, sem aspas.')
+        elif ficha[chave] < 0:
+            problemas.append(quem + ': "' + chave + '" não pode ser menos que zero.')
+        elif ficha[chave] > maximo:
+            problemas.append(quem + ': "' + chave + '" é grande demais. O máximo é ' + str(maximo) + ".")
+
+
 def _ver_cor(ficha, quem, problemas):
     if "cor" not in ficha:
         problemas.append(quem + ': falta a "cor".')
@@ -744,6 +846,9 @@ def _ver_inimigos(ns, problemas, avisos):
             problemas.append(quem + ': a "vida" tem de ser pelo menos 1.')
         _ver_cor(ficha, quem, problemas)
         _ver_imagem(ficha, quem, problemas)
+        _ver_se_ha(ficha, quem, ["atordoa", "alcance"], 6000, problemas)
+        if "roda" in ficha and not isinstance(ficha["roda"], bool):
+            avisos.append(quem + ': "roda" é True ou False, sem aspas.')
         forma = ficha.get("forma")
         if forma not in ("circulo", "quadrado"):
             avisos.append(quem + ': a "forma" só pode ser "circulo" ou "quadrado". Fica círculo.')
@@ -783,14 +888,24 @@ def _ver_torres(ns, problemas, avisos):
         _ver_maximo(ficha, quem, "raio_explosao", 2000, problemas)
         _ver_cor(ficha, quem, problemas)
         _ver_imagem(ficha, quem, problemas)
+        _ver_se_ha(ficha, quem, ["chamas", "gelo"], 6000, problemas)
+        _ver_se_ha(ficha, quem, ["vida_aliado"], 100000, problemas)
+        _ver_se_ha(ficha, quem, ["aliados"], 20, problemas)
+        if "imagem_aliado" in ficha and not isinstance(ficha["imagem_aliado"], str):
+            problemas.append(quem + ': a "imagem_aliado" é o nome de um ficheiro, entre aspas, como "miliciano.png".')
         efeito = ficha.get("efeito")
-        if efeito not in EFEITOS:
-            problemas.append(quem + ': o "efeito" tem de ser "tiro", "explosao", "area" ou "golpe".')
+        if efeito in EFEITOS_QUE_TRABALHAM and "trabalhar" not in ns:
+            problemas.append(quem + ': o efeito "' + efeito + '" só existe na versão mais recente do jogo, e este '
+                             "jogo foi guardado antes dela.")
+        elif efeito not in EFEITOS + EFEITOS_QUE_TRABALHAM:
+            problemas.append(quem + ': o "efeito" tem de ser "tiro", "explosao", "area", "golpe", "ouro" ou "invocar".')
+        if efeito in EFEITOS_QUE_TRABALHAM and _numero(ficha.get("cadencia")) and ficha["cadencia"] < 1:
+            problemas.append(quem + ': com este efeito a "cadencia" tem de ser pelo menos 1.')
         if efeito == "explosao":
             _ver_numeros(ficha, quem, ["raio_explosao"], problemas)
         if efeito == "area":
             _ver_numeros(ficha, quem, ["lentidao"], problemas)
-    if len(torres) > 4:
+    if len(torres) > 4 and "largura_do_botao" not in ns:
         avisos.append("Só cabem 4 botões na barra de baixo: as outras torres escolhem-se só pela tecla.")
 
 
@@ -859,6 +974,8 @@ def _ver_regras(ns, problemas, avisos):
         esperado = todas[nome][1]
         funcao = ns.get(nome)
         como = "def " + nome + "(" + ", ".join(esperado) + "):"
+        if funcao is None and nome in SO_NAS_VERSOES_NOVAS:
+            continue             # um jogo guardado antes de este desenho existir
         if not inspect.isfunction(funcao):
             problemas.append('"' + nome + '" tem de ser uma função. A primeira linha é: ' + como)
             continue
@@ -876,7 +993,7 @@ def _torre_de_exemplo(ns, tipo, nivel):
     for subida in range(1, nivel):
         gasto = gasto + custo * subida
     return {"tipo": tipo, "coluna": 0, "linha": 0, "x": 100, "y": 100, "nivel": nivel, "gasto": gasto,
-            "recarga": 0, "mira": (101, 100)}
+            "recarga": 0, "mira": (101, 100), "atordoada": 0}
 
 
 def _experimentar(ns, regra, problemas):
@@ -1001,6 +1118,7 @@ class Palco:
             if self.tipo in ("ondas", "onda") or self.regra == "ao_comecar_onda" or outro_caminho:
                 ns["inimigos"] = []
                 ns["projeteis"] = []
+                self.sem_aliados(ns)
                 ns["a_por_sair"] = []
                 ns["onda_a_decorrer"] = False
                 ns["numero_onda"] = 0 if self.tipo in ("ondas", "onda") else max(0, ns["numero_onda"] - 1)
@@ -1010,10 +1128,16 @@ class Palco:
         ns["inimigos"] = []
         ns["projeteis"] = []
         ns["efeitos"] = []
+        self.sem_aliados(ns)
         self.espera = 0
         self.arrumar(ns)
         if self.passeio:
             self.espalhar_inimigos(ns)
+
+    def sem_aliados(self, ns):
+        # (Os jogos guardados antes de haver soldados aliados nao tem a lista.)
+        if "aliados" in ns:
+            ns["aliados"] = []
 
     def espalhar_inimigos(self, ns):
         # Para a regra nova ter logo trabalho: inimigos ja a meio do caminho,
@@ -1044,9 +1168,10 @@ class Palco:
             return
         if self.passeio or self.sozinho:
             # Uma torre de cada, espalhadas pelo caminho, prontas a disparar.
-            for tipo in range(min(4, len(ns["TORRES"]))):
+            quantas = min(6, len(ns["TORRES"]))
+            for tipo in range(quantas):
                 if len([torre for torre in ns["torres"] if torre["tipo"] == tipo]) == 0:
-                    self.construir(ns, tipo, 0.12 + 0.2 * tipo)
+                    self.construir(ns, tipo, 0.12 + 0.8 * tipo / max(4, quantas))
             for torre in ns["torres"]:
                 torre["recarga"] = min(torre["recarga"], 20)
             return
@@ -1122,6 +1247,15 @@ class Palco:
             ns["torre_escolhida"] = torre
         if self.tipo == "regra" and self.relogio % 30 == 1:
             self.fazer_contas(ns)
+        if self.regra == "desenhar_estado" and self.relogio % 100 == 1:
+            # Ora a arder, ora congelados, para se verem os dois desenhos.
+            for i, inimigo in enumerate(ns["inimigos"]):
+                if (i + self.relogio // 100) % 2 == 0:
+                    ns["incendiar"](inimigo, 80)
+                else:
+                    ns["congelar"](inimigo, 50)
+        if self.regra == "desenhar_aviso_da_onda" and self.relogio % 120 == 1:
+            ns["efeitos"].append(ns["aviso_da_onda"]("Onda " + str(1 + (self.relogio // 120) % len(ns["ONDAS"]))))
 
         nomes = list(ns["INIMIGOS"])
         if not ns["pausa"]:
@@ -1276,7 +1410,7 @@ class Palco:
             texto = ficha["nome"] + ":   custo " + str(ficha["custo"]) + "   alcance " + str(ficha["alcance"])
             texto = texto + "   dano " + str(ficha["dano"]) + "   cadência " + str(ficha["cadencia"])
             texto = texto + "   efeito " + str(ficha["efeito"])
-            modelo = {"tipo": tipo, "nivel": 1, "x": 0, "y": 0, "mira": (1, 0)}
+            modelo = {"tipo": tipo, "nivel": 1, "x": 0, "y": 0, "mira": (1, 0), "atordoada": 0}
             self.lupa(ns, pygame, ns["desenhar_torre"], modelo, ns["TILE"] + 8)
         elif self.tipo == "desenho":
             texto = "Desenho:   " + DESENHOS[self.regra][0] + "   (a função " + self.regra + ")"
@@ -1303,9 +1437,39 @@ class Palco:
                 self.lupa_livre(ns, pygame, ns["TILE"], lambda: ns["desenhar_quadrado"](letra, 0, 0), sem_topo=True)
             elif self.regra == "desenhar_castelo":
                 self.lupa_livre(ns, pygame, 96, lambda: ns["desenhar_castelo"](48, 68))
+            elif self.regra == "desenhar_aliado":
+                # Um soldado da primeira torre que os invoca, a perder vida aos poucos.
+                tipos = [i for i, ficha in enumerate(ns["TORRES"]) if ficha.get("efeito") == "invocar"] or [0]
+                vida = 60 - (self.vez_da_lupa // 30) % 4 * 15
+                modelo = {"x": 0, "y": 0, "vida": vida, "vida_max": 60, "dano": 1, "ponto": 0, "recarga": 0,
+                          "virado": 1 if (self.vez_da_lupa // 120) % 2 == 0 else -1, "torre": {"tipo": tipos[0]}}
+                self.lupa(ns, pygame, ns["desenhar_aliado"], modelo, 40)
+            elif self.regra == "desenhar_estado":
+                nome = nomes[(self.vez_da_lupa // 240) % len(nomes)]
+                modelo = ns["criar_inimigo"](nome)
+                modelo["chamas" if (self.vez_da_lupa // 120) % 2 == 0 else "gelo"] = 30
+                lado = ns["INIMIGOS"][nome]["tamanho"] + 24
+
+                def os_dois(inimigo):
+                    ns["desenhar_inimigo"](inimigo)
+                    ns["desenhar_estado"](inimigo)
+                self.lupa(ns, pygame, os_dois, modelo, lado)
+            elif self.regra in ("desenhar_explosao", "desenhar_circulo"):
+                # Sempre a rebentar (ou a crescer), devagar, para se ver bem.
+                tempo = 40 - self.vez_da_lupa % 40
+                if self.regra == "desenhar_explosao":
+                    efeito = ns["explosao"](48, 48, 42)
+                else:
+                    efeito = ns["circulo_a_crescer"](48, 48, ns["TORRES"][(self.vez_da_lupa // 40) % len(ns["TORRES"])]["cor"], 42)
+                efeito["tempo"] = tempo
+                efeito["tempo_max"] = 40
+                self.lupa_livre(ns, pygame, 96, lambda: ns[self.regra](efeito))
+            elif self.regra == "desenhar_aviso_da_onda":
+                pass             # ve-se no proprio jogo: as letras nao cabem no canto
             else:
                 tipo = (self.vez_da_lupa // 120) % len(ns["TORRES"])
-                modelo = {"tipo": tipo, "nivel": 1 + (self.vez_da_lupa // 40) % 3, "x": 0, "y": 0, "mira": (1, 0)}
+                modelo = {"tipo": tipo, "nivel": 1 + (self.vez_da_lupa // 40) % 3, "x": 0, "y": 0, "mira": (1, 0),
+                          "atordoada": 0}
                 self.lupa(ns, pygame, ns["desenhar_torre"], modelo, ns["TILE"] + 8)
         elif self.tipo == "regra":
             texto = "Regra:   " + REGRAS[self.regra][0] + "   (a função " + self.regra + ")"

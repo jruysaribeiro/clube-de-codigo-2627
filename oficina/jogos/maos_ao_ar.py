@@ -23,6 +23,11 @@ import blocos
 from jogos import bicharada as base      # as ferramentas de mexer no ficheiro sao as mesmas
 
 NOME = "Mãos ao Ar!"
+# Um jogo guardado numa versao mais antiga deste jogo e trazido para a de
+# agora quando se abre: fica o que a crianca fez, em cima do jogo novo (ve
+# "atualizar" no juntar.py). So se liga nos jogos em que o codigo antigo das
+# criancas (regras, desenhos, fichas) continua a funcionar no jogo novo.
+ATUALIZA_JOGOS_GUARDADOS = True
 FICHEIRO = "s14-maos-ao-ar/maos-ao-ar.py"
 DESCRICAO = "Um jogo de plataformas. Aqui joga-se com o teclado."
 
@@ -47,7 +52,8 @@ INSTRUCOES = {
         "Desenhar níveis com letras: chão, plataformas, molas, espinhos, lava, moedas e inimigos.",
         "Criar níveis, inimigos e mundos novos, e apagar os que não queres.",
         "Mudar o Faísca e os inimigos: as cores, a vida, a velocidade, o jeito de cada um.",
-        "Dar uma imagem e um som teus ao Faísca, ao tiro e a cada inimigo.",
+        "Dar uma imagem e um som teus ao Faísca, ao tiro e a cada inimigo, e pôr o Faísca maior ou mais pequeno.",
+        "Trocar o fundo de cada mundo por uma imagem tua: um desenho, ou uma fotografia.",
         "Afinar o jogo: a força do salto, a gravidade, as vidas, os textos.",
         "Mudar as regras, e escrever nos Acontecimentos o que acontece quando o Faísca salta, apanha uma moeda...",
     ],
@@ -64,8 +70,8 @@ INSTRUCOES = {
 # Uma frase por grupo, para a pagina do jogo dizer o que la ha.
 SOBRE_OS_GRUPOS = {
     "Inimigos": "Vida, velocidade, tamanho, cor e jeito. Podes pôr uma imagem e um som teus.",
-    "O herói": "As cores do Faísca e do tiro dele, ou uma imagem e sons teus.",
-    "Mundos": "As cores de cada mundo, e se o céu tem estrelas.",
+    "O herói": "As cores e o tamanho do Faísca e o tiro dele, ou uma imagem e sons teus.",
+    "Mundos": "As cores de cada mundo, se o céu tem estrelas, e a imagem de fundo, que pode ser tua.",
     "Afinar o jogo": "Os saltos, as velocidades, as vidas, as cores e os textos.",
     "Regras do jogo": "Aqui mudas a maneira como o jogo se comporta: é programar a sério.",
     "Acontecimentos": "Estão vazios: o que lá escreveres passa a acontecer nesse momento. É aqui que se inventa.",
@@ -82,10 +88,11 @@ EXPLICA = "Explica-me esta função linha a linha"
 QUE_POSSO = "O que posso fazer aqui?"
 SUGESTOES = {
     "inimigo": ["Põe-no mais rápido e com mais vida", "Muda-lhe a cor para roxo", "O que quer dizer cada coisa da ficha?"],
-    "heroi": ["Põe o Faísca verde, com o contorno verde-escuro", "Põe o Faísca cor-de-rosa",
+    "heroi": ["Põe o Faísca verde, com o contorno verde-escuro", "Põe o Faísca com o dobro do tamanho",
               "Como é que ponho uma imagem minha no Faísca?"],
     "tiro": ["Muda a cor do tiro para vermelho", "Põe o tiro azul-claro", "Como é que ponho um som meu no tiro?"],
-    "mundo": ["Põe o céu cor de laranja, como ao pôr do sol", "Faz este mundo de noite, com estrelas", "O que é cada cor?"],
+    "mundo": ["Põe o céu cor de laranja, como ao pôr do sol", "Faz este mundo de noite, com estrelas",
+              "Como é que ponho uma imagem minha no fundo?"],
     "numeros": ["Faz o Faísca saltar mais alto", "Põe os tiros mais rápidos e a irem mais longe",
                 "O que quer dizer cada número?"],
     "cores": ["Muda a cor das moedas para verde", "Põe a lava roxa", "Como é que três números fazem uma cor?"],
@@ -157,7 +164,7 @@ CORES = ["BRANCO", "PRETO", "CINZA", "AMARELO", "VERMELHO", "VERDE", "AZUL", "LA
 TEXTOS = ["TITULO", "SUBTITULO", "NOME_DO_HEROI", "TEXTO_VITORIA"]
 SONS = ["SOM_DO_SALTO", "SOM_DO_TIRO"]
 GRUPOS = {
-    "heroi": ["IMAGEM_DO_HEROI", "COR_HEROI", "COR_HEROI_ESCURA", "SOM_DO_SALTO"],
+    "heroi": ["IMAGEM_DO_HEROI", "TAMANHO_DO_HEROI", "COR_HEROI", "COR_HEROI_ESCURA", "SOM_DO_SALTO"],
     "tiro": ["COR_TIRO", "SOM_DO_TIRO"],
     "numeros": NUMEROS,
     "cores": CORES,
@@ -238,10 +245,12 @@ TECLAS = "O Faísca anda sozinho. Setas: virar. Seta para baixo: parar. Espaço:
 DICAS = {
     "inimigo": TECLAS + "Ele está atrás de um caixote: salta-o, ou parte-o com um tiro. "
                "«Escolher o jeito» mostra as maneiras de ele se portar.",
-    "heroi": TECLAS + "A imagem dele deve estar a olhar para a direita: o jogo vira-a quando ele anda para a esquerda.",
+    "heroi": TECLAS + "A imagem dele deve estar a olhar para a direita: o jogo vira-a quando ele anda para a esquerda. "
+             "Com TAMANHO_DO_HEROI maior do que 1.1 ele já não passa onde só há um quadrado de altura.",
     "nivel": TECLAS + "Cada letra é um quadrado: muda uma e vê o nível mudar, no jogo e no mapa pequeno. "
              "As teclas Q e E levam o Faísca um ecrã para trás e para a frente; a tecla M esconde o mapa pequeno.",
-    "mundo": TECLAS + "Estás no primeiro nível deste mundo, com as cores que escreveres. "
+    "mundo": TECLAS + "Estás no primeiro nível deste mundo, com as cores que escreveres. Com os botões por cima "
+             "do código pões uma imagem tua no fundo: fica esticada até ao tamanho do ecrã. "
              "Q e E: andar um ecrã para trás e para a frente.",
     "numeros": TECLAS + "A pista tem buracos de 2 e de 3 quadrados, um muro de 2 e uma mola, "
                "para veres o que cada número muda. Q e E: andar um ecrã.",
@@ -473,6 +482,11 @@ def regiao(fonte, escolha):
         resposta["imagem"] = blocos.valor_da_chave(ficha, "imagem")
         resposta["som"] = blocos.valor_da_chave(ficha, "som")
         resposta["lista"] = "Escolher o jeito"
+    if tipo == "mundo":
+        # O fundo do mundo: uma imagem do tamanho do ecra, e nao um boneco.
+        # A Oficina guarda-a larga (960 por 576), em vez de pequena e quadrada.
+        resposta["imagem"] = blocos.valor_da_chave(ficha, "fundo")
+        resposta["fundo"] = [960, 576]
     # O que dizem os botoes de apagar esta coisa, e se ha caixas para marcar
     # (ver apagar e caixas, mais abaixo).
     resposta["apagar"] = {"inimigo": "Apagar este inimigo", "mundo": "Apagar este mundo",
@@ -669,6 +683,8 @@ def _novo_mundo(fonte):
     nome = _nome_livre("Mundo novo", [_valor(f, "nome") for _, f, _, _ in fichas])
     texto = "\n".join(linhas[inicio - 1:fim])
     texto = re.sub(r'"nome":\s*"[^"]*"', '"nome": "' + nome + '"', texto, count=1)
+    corpo = blocos.corpo_livre("\n".join(linhas), "fundo-" + _ficheiro(nome))      # um fundo so dele
+    texto = re.sub(r'"fundo":\s*"[^"]*"', '"fundo": "' + corpo + '.png"', texto)
     nova = _acrescentar(linhas, texto.split("\n"), fichas[-1][3])
     posicao = len(fichas)
     niveis = _fichas(arvore, "NIVEIS")
@@ -942,6 +958,16 @@ def _ver_constantes(ns, problemas, avisos):
             problemas.append(nome + " tem de ser um texto, entre aspas.")
     if not isinstance(ns.get("IMAGEM_DO_HEROI"), str):
         problemas.append('IMAGEM_DO_HEROI é o nome de um ficheiro, entre aspas, como "faisca.png".')
+    # (Os jogos guardados antes de o heroi poder mudar de tamanho nao o tem.)
+    if "TAMANHO_DO_HEROI" in ns:
+        tamanho = ns["TAMANHO_DO_HEROI"]
+        if not _numero(tamanho):
+            problemas.append("TAMANHO_DO_HEROI tem de ser um número, sem aspas: 1 é o tamanho de sempre, 2 é o dobro.")
+        elif tamanho < 0.3 or tamanho > 3:
+            problemas.append("TAMANHO_DO_HEROI tem de estar entre 0.3 e 3.")
+        elif tamanho > 1.1:
+            avisos.append("Com este tamanho o herói já não passa onde só há um quadrado de altura: "
+                          "há níveis que podem ficar sem saída.")
     for nome in SONS:
         if not isinstance(ns.get(nome), str):
             problemas.append(nome + ' é o nome de um ficheiro, entre aspas, como "salto.wav".')
@@ -1026,6 +1052,8 @@ def _ver_mundos(ns, problemas, avisos):
             problemas.append(quem + ': falta "estrelas" (True ou False).')
         elif not isinstance(ficha["estrelas"], bool):
             avisos.append(quem + ': "estrelas" é True ou False, sem aspas.')
+        if "fundo" in ficha and not isinstance(ficha["fundo"], str):
+            problemas.append(quem + ': o "fundo" é o nome de um ficheiro, entre aspas, como "fundo-prado.png".')
 
 
 def _ver_nivel(ns, indice, problemas, avisos):
@@ -1664,6 +1692,19 @@ class Palco:
         if self.tipo == "mundo":
             nivel["mundo"] = self.o_mundo(ns)
             nivel.pop("ceu", None)           # o jogo volta a pintar o ceu
+        if self.tipo == "heroi" and "medir_heroi" in ns:
+            # O tamanho pode ter mudado: fica com os pes onde estavam e, se
+            # agora tem a cabeca dentro de uma parede, sobe ate caber.
+            largura, altura = ns["medir_heroi"]()
+            if (largura, altura) != (heroi["l"], heroi["a"]):
+                heroi["x"] = heroi["x"] + (heroi["l"] - largura) // 2
+                heroi["y"] = heroi["y"] + heroi["a"] - altura
+                heroi["l"] = largura
+                heroi["a"] = altura
+                for subida in range(ns["LINHAS"]):
+                    if not ns["bate_em_solido"](heroi["x"], heroi["y"], largura, altura):
+                        break
+                    heroi["y"] = heroi["y"] - ns["TILE"]
         if self.tipo in ("nivel", "inimigo"):
             # Carrega-se de novo, mas o Faisca fica onde estava: se voltasse
             # ao inicio, nao se via a letra que se mudou la a frente.

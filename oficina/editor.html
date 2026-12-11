@@ -186,11 +186,11 @@
   #cor-livre { width: 44px; height: 32px; padding: 0; border: 1px solid var(--linha); border-radius: 6px; background: none; }
   #desenho .fim { margin-top: auto; display: flex; gap: 8px; }
   #guardar-desenho { border-color: var(--verde); color: var(--verde); font-weight: 600; }
-  #os-modelos { font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
-  #lista-de-modelos { display: flex; flex-wrap: wrap; gap: 4px; max-height: 104px; overflow-y: auto; }
-  #lista-de-modelos button { padding: 2px; line-height: 0; background: #2c2c44; }
+  #os-modelos, #os-guardados { font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+  #lista-de-modelos, #lista-de-guardados { display: flex; flex-wrap: wrap; gap: 4px; max-height: 104px; overflow-y: auto; }
+  #lista-de-modelos button, #lista-de-guardados button { padding: 2px; line-height: 0; background: #2c2c44; }
   #lista-de-modelos button.escolhida { border-color: var(--amarelo); box-shadow: 0 0 0 2px var(--amarelo); }
-  #lista-de-modelos img { width: 40px; height: 40px; image-rendering: pixelated; }
+  #lista-de-modelos img, #lista-de-guardados img { width: 40px; height: 40px; image-rendering: pixelated; object-fit: contain; }
   #usar-modelo { border-color: var(--verde); color: var(--verde); }
   #pedido-desenho { flex-basis: 100%; box-sizing: border-box; width: 100%; resize: vertical; font: inherit; font-size: 14px; line-height: 1.4; padding: 6px 8px; background: var(--fundo, #14141f); color: inherit; border: 1px solid var(--linha); border-radius: 6px; }
   #fala-desenho { margin: 0; font-size: 13px; color: var(--fraco); }
@@ -421,8 +421,13 @@
         <span>Quadradinhos:</span>
         <button type="button" id="grelha-16" class="escolhida">16×16</button>
         <button type="button" id="grelha-32">32×32</button>
+        <button type="button" id="grelha-64">64×64</button>
       </div>
       <div class="ferramentas" id="copiar-de" hidden></div>
+      <div id="os-guardados" hidden>
+        <span>Os teus desenhos (ficam sempre guardados, mesmo os que tiraste do jogo):</span>
+        <div id="lista-de-guardados"></div>
+      </div>
       <div id="os-modelos" hidden>
         <span>Começar por um modelo:</span>
         <div id="lista-de-modelos"></div>
@@ -883,8 +888,17 @@ function trazerJogo(jogo, nome) {
       for (let i = 0; i < bytes.length; i += 0x8000) {
         texto += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
       }
-      await pedir("/api/carregar", {jogo, pacote: btoa(texto)});
+      const feito = await pedir("/api/carregar", {jogo, pacote: btoa(texto)});
       await mostrarJogos();
+      if (feito.atualizado) {
+        // O jogo tinha sido guardado numa versao mais antiga: ficou com o que
+        // a crianca fez, em cima do jogo de agora.
+        const dela = feito.atualizado;
+        alert("Este jogo foi guardado numa versão mais antiga do " + nome + ".\n\n"
+          + "Passei-o para a versão nova: tem as novidades do jogo, e continua com o que tu fizeste"
+          + (dela.length ? " (" + dela.length + (dela.length === 1 ? " coisa tua" : " coisas tuas") + ": "
+             + dela.slice(0, 8).join(", ") + (dela.length > 8 ? "…" : "") + ")" : "") + ".");
+      }
     } catch (erro) {
       alert(erro.message);
     }
@@ -1443,6 +1457,9 @@ function mostrarImagem(imagem) {
     texto.textContent = imagem.erro;
   } else if (imagem.ha) {
     texto.append("O jogo está a usar a imagem ", elemento("b", imagem.nome), ".");
+  } else if (imagem.fundo) {
+    texto.append("Sem imagem de fundo: o jogo pinta o céu. A que escolheres fica como ", elemento("b", imagem.nome),
+                 ", esticada até ao tamanho do ecrã.");
   } else {
     texto.append("Sem imagem: o jogo desenha a forma. A que escolheres fica como ", elemento("b", imagem.nome), ".");
   }
@@ -1513,10 +1530,24 @@ async function mostrarCaixas(ha) {
   barra.hidden = dados.caixas.length === 0;
 }
 
-async function encolher(ficheiro) {
+async function encolher(ficheiro, fundo) {
   // Qualquer imagem (PNG, JPG, uma fotografia do telemovel) passa a um PNG
   // quadrado e pequeno, com a imagem inteira ao centro e o resto transparente.
   const original = await createImageBitmap(ficheiro);
+  if (fundo) {
+    // Um fundo: fica do tamanho do ecra do jogo, a enche-lo todo. O que
+    // sobrar dos lados (ou de cima e de baixo) corta-se, para nao se esticar.
+    const tela = document.createElement("canvas");
+    tela.width = fundo[0];
+    tela.height = fundo[1];
+    const escala = Math.max(fundo[0] / original.width, fundo[1] / original.height);
+    const largura = original.width * escala, altura = original.height * escala;
+    const pincel = tela.getContext("2d");
+    pincel.imageSmoothingEnabled = escala < 4;      // pixel art pequena fica como esta
+    pincel.drawImage(original, (fundo[0] - largura) / 2, (fundo[1] - altura) / 2, largura, altura);
+    original.close();
+    return tela.toDataURL("image/png").split(",")[1];
+  }
   const lado = Math.max(1, Math.min(LADO_DA_IMAGEM, Math.max(original.width, original.height)));
   const escala = lado / Math.max(original.width, original.height);
   const largura = Math.max(1, Math.round(original.width * escala));
@@ -1541,7 +1572,7 @@ $("escolher-imagem").onchange = async () => {
   if (!ficheiro) return;
   let dados;
   try {
-    dados = await encolher(ficheiro);
+    dados = await encolher(ficheiro, imagemAtual && imagemAtual.fundo);
   } catch (erro) {
     alert("Não consegui abrir esse ficheiro como imagem. Experimenta um PNG ou um JPG.");
     return;
@@ -1579,7 +1610,7 @@ $("tirar-imagem").onclick = async () => {
 // Uma grelha de quadradinhos para pintar. O desenho vai para o jogo pelo
 // mesmo caminho de uma imagem escolhida do computador.
 
-let quadradinhos = 16;         // de lado: 16 ou 32
+let quadradinhos = 16;         // de lado: 16, 32 ou 64
 const LADO_DO_DESENHO = 128;   // o PNG que vai para o jogo, seja qual for a grelha
 const CORES_DA_PALETA = ["#000000", "#ffffff", "#9a9ab4", "#5a3c28", "#e03c3c", "#ff8a3c", "#f0c846", "#5fd07a",
                          "#2e8b57", "#46b4e6", "#3c5adc", "#9b5ade", "#ff78b4", "#ffd2aa", "#784628", "#283250"];
@@ -1600,6 +1631,7 @@ function desenharGrelha() {
   }
   $("grelha-16").classList.toggle("escolhida", quadradinhos === 16);
   $("grelha-32").classList.toggle("escolhida", quadradinhos === 32);
+  $("grelha-64").classList.toggle("escolhida", quadradinhos === 64);
 }
 
 function encher(inicio, cor) {
@@ -1644,7 +1676,7 @@ function mudarGrelha(novo) {
   // cada quatro, e perde-se pormenor.
   if (novo === quadradinhos) return;
   if (novo < quadradinhos && pixeis.some(cor => cor !== null)
-      && !confirm("Passar para 16×16?\n\nO desenho fica com menos pormenor.")) return;
+      && !confirm("Passar para " + novo + "×" + novo + "?\n\nO desenho fica com menos pormenor.")) return;
   const novos = new Array(novo * novo).fill(null);
   for (let y = 0; y < novo; y++) {
     for (let x = 0; x < novo; x++) {
@@ -1697,19 +1729,26 @@ function lerImagem(imagem, lado) {
 
 async function porNaGrelha(endereco) {
   // Poe uma imagem na grelha, para se continuar a desenhar por cima. Fica
-  // em 16x16 se a imagem foi desenhada assim (de quatro em quatro, os
-  // quadradinhos sao iguais), e em 32x32 se tem mais pormenor do que isso.
+  // na grelha mais grossa que a mostre sem perder nada: em 16x16 se foi
+  // desenhada assim (os quadradinhos sao iguais de quatro em quatro), em
+  // 32x32 se tem mais pormenor do que isso, e em 64x64 se tem ainda mais.
   const imagem = await createImageBitmap(await (await fetch(endereco)).blob());
-  const finos = lerImagem(imagem, 32);
-  let grossa = true;
-  for (let y = 0; y < 32 && grossa; y += 2) {
-    for (let x = 0; x < 32 && grossa; x += 2) {
-      const cor = finos[y * 32 + x];
-      grossa = finos[y * 32 + x + 1] === cor && finos[(y + 1) * 32 + x] === cor && finos[(y + 1) * 32 + x + 1] === cor;
+  const cabeEm = (finos, lado) => {
+    // Esta grelha (com esse lado) e igual a uma com metade do lado?
+    for (let y = 0; y < lado; y += 2) {
+      for (let x = 0; x < lado; x += 2) {
+        const cor = finos[y * lado + x];
+        if (finos[y * lado + x + 1] !== cor || finos[(y + 1) * lado + x] !== cor || finos[(y + 1) * lado + x + 1] !== cor) return false;
+      }
     }
+    return true;
+  };
+  quadradinhos = 64;
+  pixeis = lerImagem(imagem, 64);
+  while (quadradinhos > 16 && cabeEm(pixeis, quadradinhos)) {
+    quadradinhos = quadradinhos / 2;
+    pixeis = lerImagem(imagem, quadradinhos);
   }
-  quadradinhos = grossa ? 16 : 32;
-  pixeis = grossa ? lerImagem(imagem, 16) : finos;
 }
 
 async function abrirDesenho() {
@@ -1755,12 +1794,15 @@ async function mostrarModelos() {
   const caixa = $("lista-de-modelos");
   caixa.replaceChildren();
   $("os-modelos").hidden = true;
+  $("lista-de-guardados").replaceChildren();
+  $("os-guardados").hidden = true;
   let dados;
   try {
     dados = await pedir("/api/modelos");
   } catch (erro) {
     return;
   }
+  mostrarGuardados(dados.guardados || []);
   for (const nome of dados.modelos) {
     const botao = elemento("button", "", nome === dados.meu ? "escolhida" : "");
     botao.type = "button";
@@ -1783,6 +1825,43 @@ async function mostrarModelos() {
     caixa.append(botao);
   }
   $("os-modelos").hidden = dados.modelos.length === 0;
+}
+
+function mostrarGuardados(guardados) {
+  // Os desenhos guardados neste computador: todas as imagens que alguma vez
+  // foram postas num jogo, mesmo as que ja foram tiradas ou trocadas. Um
+  // desenho de quadradinhos vai para a grelha; uma fotografia nao se pode
+  // por numa grelha sem a estragar, e por isso vai direta para o jogo.
+  const caixa = $("lista-de-guardados");
+  for (const guardado of guardados) {
+    const endereco = "/api/guardado?nome=" + encodeURIComponent(guardado.ficheiro);
+    const botao = elemento("button");
+    botao.type = "button";
+    botao.title = guardado.nome;
+    const imagem = document.createElement("img");
+    imagem.src = endereco;
+    imagem.alt = guardado.nome;
+    imagem.loading = "lazy";
+    botao.append(imagem);
+    botao.onclick = async () => {
+      try {
+        if (imagem.naturalWidth === imagem.naturalHeight && imagem.naturalWidth <= LADO_DO_DESENHO) {
+          if (pixeis.some(cor => cor !== null)
+              && !confirm("Ir buscar este desenho?\n\nO que está na grelha é trocado por ele.")) return;
+          await porNaGrelha(endereco);
+          desenharGrelha();
+        } else {
+          if (!confirm("Esta imagem não é um desenho de quadradinhos.\n\nPô-la no jogo tal como está?")) return;
+          mostrarImagem((await pedir("/api/imagem", {guardado: guardado.ficheiro})).imagem);
+          $("desenho").hidden = true;
+        }
+      } catch (erro) {
+        alert(erro.message || "Não consegui abrir esse desenho.");
+      }
+    };
+    caixa.append(botao);
+  }
+  $("os-guardados").hidden = guardados.length === 0;
 }
 
 async function pedirDesenho(ev) {
@@ -1854,6 +1933,7 @@ $("espelhar").onclick = espelhar;
 $("pedir-desenho").onsubmit = pedirDesenho;
 $("grelha-16").onclick = () => mudarGrelha(16);
 $("grelha-32").onclick = () => mudarGrelha(32);
+$("grelha-64").onclick = () => mudarGrelha(64);
 $("limpar-desenho").onclick = () => { pixeis.fill(null); desenharGrelha(); };
 $("guardar-desenho").onclick = guardarDesenho;
 $("fechar-desenho").onclick = () => { $("desenho").hidden = true; };

@@ -110,7 +110,11 @@ LARANJA = (245, 140, 50)
 # e o robot de sempre, com estas duas cores.
 # SOM_DO_SALTO e o nome de um WAV: se ele existir em comum/assets/sons/, e
 # esse o som do salto; se nao houver, fica o som de sempre.
+# TAMANHO_DO_HEROI e o tamanho dele: 1 e o de sempre, 2 e o dobro, 0.5 e
+# metade. Atencao: um heroi maior do que 1.1 ja nao cabe nas passagens com um
+# quadrado de altura, e um muito grande nao cabe em quase lado nenhum.
 IMAGEM_DO_HEROI = "faisca.png"
+TAMANHO_DO_HEROI = 1
 COR_HEROI = (255, 255, 0)         # amarelo
 COR_HEROI_ESCURA = (0, 0, 0)        # preto
 SOM_DO_SALTO = "salto.wav"
@@ -128,19 +132,22 @@ COR_ESPINHO = (210, 215, 225)
 # Os niveis 1 a 5 passam-se no primeiro mundo, os 6 a 10 no segundo, etc.
 # (Quem decide isso e a regra mundo_do_nivel, mais abaixo.)
 #   estrelas:  True se o ceu desse mundo tem estrelas
+#   fundo:     o nome de um PNG. Se ele existir em comum/assets/imagens/, e
+#              essa imagem que se ve la atras, esticada ate ao tamanho do
+#              ecra, em vez do ceu, dos montes e das estrelas.
 MUNDOS = [
     {"nome": "O Prado", "ceu_cima": (95, 175, 240), "ceu_baixo": (195, 230, 250),
      "terra": (140, 95, 60), "relva": (95, 190, 85), "montes": (120, 200, 150),
-     "estrelas": False},
+     "estrelas": False, "fundo": "fundo-prado.png"},
     {"nome": "A Gruta", "ceu_cima": (30, 30, 55), "ceu_baixo": (70, 60, 95),
      "terra": (85, 85, 110), "relva": (130, 130, 165), "montes": (55, 50, 80),
-     "estrelas": False},
+     "estrelas": False, "fundo": "fundo-gruta.png"},
     {"nome": "O Vulcão", "ceu_cima": (70, 25, 35), "ceu_baixo": (235, 130, 60),
      "terra": (75, 50, 50), "relva": (150, 70, 50), "montes": (110, 45, 45),
-     "estrelas": False},
+     "estrelas": False, "fundo": "fundo-vulcao.png"},
     {"nome": "A Fábrica da Noite", "ceu_cima": (10, 12, 40), "ceu_baixo": (55, 40, 100),
      "terra": (60, 70, 95), "relva": (100, 220, 210), "montes": (30, 30, 70),
-     "estrelas": True},
+     "estrelas": True, "fundo": "fundo-fabrica.png"},
 ]
 
 
@@ -1067,7 +1074,7 @@ def ler_mao():
 # =====================================================================
 # C. O NIVEL
 # =====================================================================
-LARGURA_HEROI = 30
+LARGURA_HEROI = 30       # o tamanho do heroi com TAMANHO_DO_HEROI = 1
 ALTURA_HEROI = 42
 VEL_QUEDA_MAXIMA = 15
 
@@ -1183,11 +1190,26 @@ def criar_inimigo(letra, coluna, linha):
     return inimigo
 
 
+def medir_heroi():
+    # A largura e a altura do heroi, em pixeis, ja com o TAMANHO_DO_HEROI.
+    # (Nunca tao pequeno que desapareca, nem maior do que tres vezes.)
+    tamanho = max(0.3, min(TAMANHO_DO_HEROI, 3))
+    return (int(LARGURA_HEROI * tamanho), int(ALTURA_HEROI * tamanho))
+
+
 def repor_heroi(x, y):
-    heroi["x"] = float(x)
-    heroi["y"] = float(y)
-    heroi["l"] = LARGURA_HEROI
-    heroi["a"] = ALTURA_HEROI
+    # x, y: onde ficava o canto de cima de um heroi do tamanho de sempre. Um
+    # maior (ou mais pequeno) fica com os pes no mesmo sitio, e ao meio.
+    medidas = medir_heroi()
+    heroi["l"] = medidas[0]
+    heroi["a"] = medidas[1]
+    heroi["x"] = float(x + (LARGURA_HEROI - medidas[0]) // 2)
+    heroi["y"] = float(y + ALTURA_HEROI - medidas[1])
+    # Um heroi grande pode ficar com a cabeca dentro do teto: sobe ate caber.
+    subidas = 0
+    while subidas < LINHAS and "grelha" in nivel and bate_em_solido(heroi["x"], heroi["y"], heroi["l"], heroi["a"]):
+        heroi["y"] = heroi["y"] - TILE
+        subidas = subidas + 1
     heroi["vx"] = 0.0
     heroi["vy"] = 0.0
     heroi["no_chao"] = False
@@ -1484,7 +1506,7 @@ def saltar():
         if not tocar_som(SOM_DO_SALTO):
             tocar("salto")
         acao("SALTO!")
-        particulas(heroi["x"] + 15, heroi["y"] + ALTURA_HEROI, BRANCO, 5, 2)
+        particulas(heroi["x"] + heroi["l"] // 2, heroi["y"] + heroi["a"], BRANCO, 5, 2)
         ao_saltar()
 
 
@@ -1805,8 +1827,8 @@ def atualizar_heroi(comando):
         heroi["recarga"] = TEMPO_ENTRE_TIROS
         heroi["recuo"] = 8
         tiro = {
-            "x": heroi["x"] + 15 + heroi["virado"] * 18,
-            "y": heroi["y"] + 22,
+            "x": heroi["x"] + heroi["l"] // 2 + heroi["virado"] * (heroi["l"] // 2 + 3),
+            "y": heroi["y"] + heroi["a"] // 2 + 1,
             "vx": VEL_TIRO * heroi["virado"],
             "vida": ALCANCE_TIRO,
         }
@@ -1829,7 +1851,7 @@ def perder_vida(voltar_atras):
     nivel["sem_falhas"] = False
     jogo["tremor"] = 14
     tocar("pancada")
-    particulas(heroi["x"] + 15, heroi["y"] + 20, COR_HEROI, 14, 5)
+    particulas(heroi["x"] + heroi["l"] // 2, heroi["y"] + heroi["a"] // 2, COR_HEROI, 14, 5)
     ao_perder_coracao()
     if heroi["vidas"] <= 0:
         jogo["fase"] = "perdeu"
@@ -2317,6 +2339,12 @@ def obter_imagem(nome_ficheiro, largura, altura):
 def desenhar_fundo(camara_x):
     ecra = janela["ecra"]
     mundo = nivel["mundo"]
+    # Um mundo com "fundo" na ficha mostra essa imagem, se ela existir.
+    if "fundo" in mundo:
+        imagem = obter_imagem(mundo["fundo"], LARGURA, ALTURA)
+        if imagem is not None:
+            ecra.blit(imagem, (0, 0))
+            return
     if "ceu" not in nivel:
         # O ceu em degrade faz-se uma vez por nivel e guarda-se.
         ceu = pygame.Surface((LARGURA, ALTURA))
@@ -2724,17 +2752,29 @@ def desenhar_heroi(camara_x):
 
     # Com imagem: desenha-se a imagem (virada para onde ele anda) e o
     # clarao do tiro, e mais nada.
-    imagem = obter_imagem(IMAGEM_DO_HEROI, LARGURA_HEROI, ALTURA_HEROI)
+    imagem = obter_imagem(IMAGEM_DO_HEROI, heroi["l"], heroi["a"])
     if imagem is not None:
         if v < 0:
             imagem = pygame.transform.flip(imagem, True, False)
         ecra.blit(imagem, (x, y))
         if heroi["recuo"] > 0:
-            pygame.draw.circle(ecra, COR_TIRO, (x + 15 + v * 24, y + 23), heroi["recuo"])
+            meio = (x + heroi["l"] // 2 + v * (heroi["l"] // 2 + 9), y + heroi["a"] // 2 + 2)
+            pygame.draw.circle(ecra, COR_TIRO, meio, heroi["recuo"])
         return
 
     # Sem imagem: o robot, desenhado com formas.
-    desenhar_robot(x, y, v)
+    if heroi["l"] == LARGURA_HEROI:
+        desenhar_robot(x, y, v)
+        return
+    # Com outro tamanho: o robot desenha-se como sempre numa folha a parte, e
+    # e essa folha que se estica (ou encolhe) e se poe no ecra.
+    escala = heroi["l"] / LARGURA_HEROI
+    folha = pygame.Surface((150, 90), pygame.SRCALPHA)
+    janela["ecra"] = folha
+    desenhar_robot(60, 30, v)
+    janela["ecra"] = ecra
+    folha = pygame.transform.scale(folha, (int(150 * escala), int(90 * escala)))
+    ecra.blit(folha, (x - int(60 * escala), y - int(30 * escala)))
 
 
 def desenhar_camara(m, x, y, largura):

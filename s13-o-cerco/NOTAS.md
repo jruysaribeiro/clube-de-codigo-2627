@@ -97,7 +97,40 @@ Duas armadilhas que estão agora avisadas no código, porque enganam toda a gent
 - Inimigos que nascem de outros quando morrem.
 - Ecrã de fim com estatísticas: quanto matou cada torre.
 
+## Pedido pelos Diggers (dezembro)
+
+Estas coisas entraram porque foram pedidas. Estão todas nos dados e nas
+funções de desenho, para se mexer nelas:
+
+- **O castelo pode ser outra coisa.** Um `castelo.png` em
+  `comum/assets/imagens/` aparece em vez da muralha (ver `desenhar_castelo`).
+  Na Oficina: Desenhos, «O castelo», e os botões por cima do código.
+- **Torres que não atacam.** O **Moinho** (`"efeito": "ouro"`) dá ouro de
+  tempos a tempos enquanto houver inimigos no mapa. O **Quartel**
+  (`"efeito": "invocar"`) manda soldados para o caminho: andam ao encontro
+  dos inimigos, seguram-nos e lutam. As duas passam pela função `trabalhar`.
+- **Fogo e gelo.** Uma torre com `"chamas": 90` ou `"gelo": 60` na ficha deixa
+  quem atinge a arder (perde vida aos poucos) ou congelado (parado). O
+  Caldeirão já vem com chamas. Há também `incendiar(inimigo, frames)` e
+  `congelar(inimigo, frames)`, para os acontecimentos.
+- **Inimigos que atordoam.** Com `"atordoa": 90` na ficha, o inimigo deixa
+  tontas as torres que estiverem perto (`"alcance"`). O General traz isto.
+- **Os inimigos viram-se** conforme o caminho: a imagem vira-se quando andam
+  para a esquerda, e com `"roda": True` roda para os quatro lados.
+- **Explosões, círculos e o aviso de cada onda** têm cada um a sua função de
+  desenho (`desenhar_explosao`, `desenhar_circulo`, `desenhar_aviso_da_onda`),
+  e o fogo e o gelo também (`desenhar_estado`).
+- A barra de baixo já aguenta mais de quatro torres: os botões encolhem.
+
+> «O Moinho não mata ninguém. Vale a pena gastar 80 de ouro nele logo na
+> primeira onda? Ao fim de quantas ondas é que já se pagou?»
+
 ## Equilíbrio (testado)
+
+(Os dois robôs correram antes de entrarem o Moinho, o Quartel, as chamas do
+Caldeirão e o General que atordoa. Com isso o jogo ficou um pouco diferente,
+e os robôs ainda não voltaram a correr.)
+
 
 Corremos o jogo com dois robôs:
 - Um **bom**, que põe as torres nos sítios com mais caminho à volta: **ganha
@@ -121,5 +154,7 @@ a mexer são `OURO_INICIAL`, `VIDAS_INICIAIS`, `VIDA_EXTRA_POR_ONDA` e
 | No terminal: «O caminho do MAPA nao chega ao C!» | «Há algum buraco no caminho? E há algum sítio onde o caminho toca em si próprio?» |
 | Os inimigos saltam um bocado do caminho | «Onde é que o caminho se encosta a ele próprio?» |
 | `KeyError` com o nome de um inimigo | «O nome na onda está escrito igual ao nome em `INIMIGOS`, com acentos?» |
-| Uma torre nova não tem tecla | «Que tecla tem no `"tecla"`? E há mais de quatro botões a caber na barra de baixo?» |
+| Uma torre nova não tem tecla | «Que tecla tem no `"tecla"`? É a do número que aparece no botão dela?» |
+| O Quartel não manda soldados | «A que distância está do caminho? E quanto é o `"alcance"` dele?» |
+| As torres deixam de disparar ao pé do General | «O que diz a ficha dele em `"atordoa"`?» |
 | O mapa fica cortado ou com buracos pretos | «Todas as linhas do `MAPA` têm o mesmo número de letras?» |

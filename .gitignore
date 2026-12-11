@@ -32,3 +32,6 @@ comum/assets/sons/*.novo
 
 # Definicoes do editor de cada um (as cores da janela do VS Code, por exemplo)
 .vscode/
+
+# Os desenhos guardados: uma copia de cada imagem posta num jogo neste computador
+oficina/.desenhos/

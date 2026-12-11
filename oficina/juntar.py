@@ -26,6 +26,7 @@
 #   juntar_acabar(estado, fonte, ordem)   os ultimos acertos, no jogo ja junto
 
 import ast
+import hashlib
 
 
 class Unidade:
@@ -335,3 +336,131 @@ def juntar(config, tronco, jogos, decisoes=None):
         fonte = acabar(juncao.estado, fonte, juncao.ordem)
     return {"fonte": fonte, "duvidas": juncao.duvidas, "relato": juncao.relato, "avisos": avisos,
             "estado": juncao.estado}
+
+
+# =====================================================================
+#          ATUALIZAR UM JOGO GUARDADO NUMA VERSAO MAIS ANTIGA
+# =====================================================================
+# O jogo que vai no repositorio muda de vez em quando (torres novas, funcoes
+# novas). Um jogo guardado antes disso traz o ficheiro inteiro como era: ao
+# abri-lo, a crianca ficava com o que fez mas sem as novidades.
+#
+# Aqui faz-se a conta ao contrario do "Juntar jogos": parte-se do jogo de
+# agora (a "fabrica") e poe-se-lhe em cima so o que e DA CRIANCA. Sabe-se o
+# que e dela porque a Oficina traz as impressoes digitais de todas as coisas
+# do jogo, em todas as versoes que ele ja teve (ve fabrica/fazer.py): uma
+# coisa que esteja no jogo guardado tal e qual como ja foi no repositorio
+# nao e dela, e fica a de agora; uma que nunca la esteve e dela, e fica.
+
+def marca(texto):
+    # A impressao digital de uma coisa, sem contar com o que o _igual ignora.
+    return hashlib.sha1(_limpo(texto).encode("utf-8")).hexdigest()[:12]
+
+
+def marcas_de(fonte):
+    # ([as impressoes digitais de todas as coisas de um jogo], {unidade de
+    # fichas: [as chaves dela]}).
+    marcas = []
+    chaves = {}
+    for unidade in partir(fonte):
+        marcas.append(marca(unidade.texto))
+        if unidade.tipo == "fichas":
+            marcas.append(marca(unidade.cabeca))
+            marcas.append(marca(unidade.cauda))
+            marcas.extend(marca(texto) for _, texto in unidade.fichas)
+            chaves[unidade.nome] = unidade.chaves()
+    return marcas, chaves
+
+
+def atualizar(config, fabrica, versoes, base, fonte):
+    # fabrica: o jogo de agora, sem nada mudado. versoes: o que diz o
+    # ficheiro da fabrica, [{"marcas": [...], "chaves": {...}}], a de agora
+    # primeiro. base: o jogo de onde a crianca partiu, se o zip o trouxer.
+    # fonte: o jogo dela. Devolve {"fonte", "relato": [as coisas dela]}, ou
+    # None se o jogo dela ja e o de agora (nao ha nada a fazer).
+    conhecidas = set()
+    for versao in versoes:
+        conhecidas.update(versao.get("marcas", []))
+    do_jogo, _ = marcas_de(fonte)
+    if all(esta in set(versoes[0].get("marcas", [])) for esta in do_jogo):
+        return None              # tudo o que la esta e da versao de agora
+
+    def de_fabrica(texto):
+        return texto is None or marca(texto) in conhecidas
+
+    # As fichas que ela tinha quando partiu: uma ficha da fabrica que lhe
+    # falte e que estivesse la foi ela que apagou; uma que nao estivesse e nova.
+    if base is not None:
+        _, partida = marcas_de(base)
+    else:
+        # Sem base: parte-se da versao antiga mais parecida com o jogo dela.
+        parecida = max(versoes, key=lambda versao: len(set(do_jogo) & set(versao.get("marcas", []))))
+        partida = parecida.get("chaves", {})
+
+    novas = partir(fabrica)
+    dela = partir(fonte)
+    nomes = [unidade.nome for unidade in novas]
+    anterior = None
+    for unidade in dela:
+        if unidade.nome not in nomes and not de_fabrica(unidade.texto):
+            nomes.insert(nomes.index(anterior) + 1 if anterior in nomes else len(nomes), unidade.nome)
+        anterior = unidade.nome
+
+    def procurar(unidades, nome):
+        for unidade in unidades:
+            if unidade.nome == nome:
+                return unidade
+        return None
+
+    chamar = getattr(config, "juntar_chamar", None)
+    relato = []
+
+    def e_dela(unidade, chave, texto):
+        onde = chamar(unidade, chave, texto) if chamar else None
+        relato.append(onde or (unidade if chave is None else chave + " (" + unidade + ")"))
+
+    saida = []
+    ordem = {}
+    for nome in nomes:
+        nova = procurar(novas, nome)
+        sua = procurar(dela, nome)
+        if sua is None:
+            saida.append(nova.texto)
+        elif nova is None:
+            saida.append(sua.texto)
+            e_dela(nome, None, sua.texto)
+        elif nova.tipo == "fichas" and sua.tipo == "fichas":
+            cabeca = nova.cabeca if de_fabrica(sua.cabeca) else sua.cabeca
+            cauda = nova.cauda if de_fabrica(sua.cauda) else sua.cauda
+            fichas = []          # [(chave, texto)], pela ordem dela
+            for chave, texto in sua.fichas:
+                if not de_fabrica(texto):
+                    fichas.append((chave, texto))
+                    e_dela(nome, chave, texto)
+                elif nova.ficha(chave) is not None:
+                    fichas.append((chave, nova.ficha(chave)))
+            # As fichas novas da fabrica entram a seguir a que tem antes la.
+            antes = None
+            for chave, texto in nova.fichas:
+                if chave not in [esta for esta, _ in fichas] and chave not in partida.get(nome, []) \
+                        and sua.ficha(chave) is None:
+                    lugares = [numero for numero, (esta, _) in enumerate(fichas) if esta == antes]
+                    fichas.insert(lugares[0] + 1 if lugares else len(fichas), (chave, texto))
+                antes = chave
+            if not fichas:
+                fichas = list(nova.fichas)
+            ordem[nome] = [chave for chave, _ in fichas]
+            saida.append("\n".join([cabeca] + [texto for _, texto in fichas] + [cauda]))
+        elif de_fabrica(sua.texto):
+            saida.append(nova.texto)
+        else:
+            saida.append(sua.texto)
+            e_dela(nome, None, sua.texto)
+    junto = "\n".join(saida)
+    acabar = getattr(config, "juntar_acabar", None)
+    if acabar:
+        try:
+            junto = acabar(None, junto, ordem)
+        except Exception:
+            pass                 # fica sem os ultimos acertos
+    return {"fonte": junto, "relato": relato}

@@ -8,7 +8,7 @@
 # Para uma onda nova, mais uma linha em ONDAS. O resto do ficheiro sabe ler
 # o que la puseres.
 #
-#   1 2 3 4          escolher a torre a construir
+#   1 2 3 4 5 6      escolher a torre a construir
 #   Clique esquerdo  construir na relva / escolher uma torre ja feita
 #   Clique direito   cancelar
 #   U                melhorar a torre escolhida
@@ -85,6 +85,16 @@ TEMPO_LENTIDAO = 90
 # Quanto tempo um inimigo fica lento depois de levar com o Caldeirao,
 # em frames (60 = 1 segundo, por isso 90 = um segundo e meio).
 
+DANO_DAS_CHAMAS = 1
+# Um inimigo em chamas perde esta vida duas vezes por segundo, enquanto arder.
+# (Quem os poe a arder e uma torre com "chamas" na ficha: ver TORRES.)
+#   MAIS  -> o fogo passa a ser uma arma a serio
+
+TEMPO_ENTRE_ATORDOAR = 240
+# Um inimigo que atordoa torres (com "atordoa" na ficha: ver INIMIGOS) espera
+# este tempo entre dois gritos, em frames (240 = 4 segundos).
+#   MENOS -> as tuas torres passam a vida tontas
+
 PRETO = (18, 18, 28)
 BRANCO = (240, 240, 240)
 CINZA = (130, 130, 145)
@@ -147,6 +157,21 @@ MAPA = [
 #                         45% da velocidade normal. MENOS -> mais lentos!
 #                         0.1 quase os para, 1.0 nao abranda nada)
 #             "golpe"     acerta logo, sem projetil (curto alcance)
+#             "ouro"      nao ataca: de tempos a tempos da-te ouro, enquanto
+#                         houver inimigos no mapa. O "dano" e o ouro que da de
+#                         cada vez, e a "cadencia" e o tempo entre duas vezes.
+#             "invocar"   nao ataca: manda soldados teus para o caminho, que
+#                         andam ao encontro dos inimigos, os seguram e lutam
+#                         com eles. O "dano" e o de cada golpe de um soldado,
+#                         a "cadencia" o tempo entre dois soldados, e o
+#                         "alcance" ate onde o caminho pode estar.
+#                         (vida_aliado: a vida de cada soldado.   aliados:
+#                         quantos podem andar no caminho ao mesmo tempo.
+#                         imagem_aliado: o PNG do soldado, se quiseres.)
+# chamas:     (se quiseres) quem for atingido fica a arder este tempo, em
+#             frames, e vai perdendo vida. Experimenta "chamas": 180.
+# gelo:       (se quiseres) quem for atingido fica congelado, sem andar, este
+#             tempo, em frames. Experimenta "gelo": 60 no Besteiro.
 # cor:        (vermelho, verde, azul), cada um de 0 a 255
 # imagem:     o nome de um PNG. Se ele existir em comum/assets/imagens/,
 #             a torre aparece com essa imagem; se nao, fica a forma.
@@ -154,7 +179,8 @@ MAPA = [
 #             ouve-se cada vez que a torre dispara.
 #
 # Para inventar uma torre: copia um bloco { ... }, cola por baixo, muda o
-# nome, a tecla e os numeros. So cabem 4 botoes na barra de baixo.
+# nome, a tecla e os numeros. Os botoes da barra de baixo encolhem para
+# caberem todos; com muitas torres mostram so a tecla e o custo.
 TORRES = [
     {
         "nome": "Besteiro", "tecla": pygame.K_1, "custo": 50,
@@ -172,13 +198,26 @@ TORRES = [
         "nome": "Caldeirão", "tecla": pygame.K_3, "custo": 75,
         "alcance": 75, "dano": 2, "cadencia": 45, "efeito": "area",
         "lentidao": 0.45, "cor": (220, 170, 40), "imagem": "caldeirao.png",
-        "som": "caldeirao.wav",
+        "som": "caldeirao.wav", "chamas": 90,
     },
     {
         "nome": "Padeira", "tecla": pygame.K_4, "custo": 130,
         "alcance": 65, "dano": 30, "cadencia": 60, "efeito": "golpe",
         "cor": (230, 220, 200), "imagem": "padeira.png",
         "som": "padeira.wav",
+    },
+    {
+        "nome": "Moinho", "tecla": pygame.K_5, "custo": 80,
+        "alcance": 40, "dano": 6, "cadencia": 180, "efeito": "ouro",
+        "cor": (240, 200, 70), "imagem": "moinho.png",
+        "som": "moinho.wav",
+    },
+    {
+        "nome": "Quartel", "tecla": pygame.K_6, "custo": 120,
+        "alcance": 100, "dano": 8, "cadencia": 300, "efeito": "invocar",
+        "vida_aliado": 60, "aliados": 3, "cor": (90, 170, 120),
+        "imagem": "quartel.png", "imagem_aliado": "miliciano.png",
+        "som": "quartel.wav",
     },
 ]
 
@@ -193,8 +232,17 @@ TORRES = [
 # forma:      "circulo" ou "quadrado"
 # imagem:     o nome de um PNG. Se ele existir em comum/assets/imagens/,
 #             o inimigo aparece com essa imagem; se nao, fica a forma.
+#             A imagem desenha-se a olhar para a DIREITA: o jogo vira-a
+#             quando o inimigo anda para a esquerda.
 # som:        o nome de um WAV. Se ele existir em comum/assets/sons/,
 #             ouve-se quando o inimigo cai.
+# roda:       (se quiseres) com "roda": True a imagem roda para apontar para
+#             onde ele vai, tambem para cima e para baixo. Fica bem em coisas
+#             vistas de cima: um carro, uma nave, uma aranha.
+# atordoa:    (se quiseres) de vez em quando da um grito que deixa tontas as
+#             torres que estiverem perto: ficam este tempo sem disparar, em
+#             frames. O General traz isto.
+# alcance:    ate onde chega esse grito, em pixeis (se nao disseres, 100).
 INIMIGOS = {
     "Soldado": {"vida": 40, "velocidade": 1.2, "recompensa": 5, "estrago": 1,
                 "tamanho": 16, "cor": (200, 60, 60), "forma": "circulo",
@@ -207,7 +255,8 @@ INIMIGOS = {
                "imagem": "ariete.png", "som": "ariete.wav"},
     "General": {"vida": 1500, "velocidade": 0.7, "recompensa": 100, "estrago": 10,
                 "tamanho": 32, "cor": (120, 40, 140), "forma": "quadrado",
-                "imagem": "general.png", "som": "general.wav"},
+                "imagem": "general.png", "som": "general.wav",
+                "atordoa": 90, "alcance": 110},
 }
 
 # --- As ondas ---
@@ -248,6 +297,7 @@ pygame.init()
 ecra = pygame.display.set_mode((LARGURA, ALTURA))
 pygame.display.set_caption("O Cerco")
 clock = pygame.time.Clock()
+fonte_minima = pygame.font.SysFont(None, 18)
 fonte_pequena = pygame.font.SysFont(None, 22)
 fonte = pygame.font.SysFont(None, 30)
 fonte_grande = pygame.font.SysFont(None, 80)
@@ -381,6 +431,7 @@ espera_saida = 0
 
 torres = []
 inimigos = []
+aliados = []             # os soldados que as tuas torres mandam para o caminho
 projeteis = []
 efeitos = []             # circulos e numeros que aparecem e desaparecem
 
@@ -392,7 +443,7 @@ pausa = False
 
 def comecar_jogo():
     global estado, ouro, vidas, numero_onda, onda_a_decorrer, a_por_sair
-    global torres, inimigos, projeteis, efeitos, torre_escolhida, velocidade_jogo, pausa
+    global torres, inimigos, aliados, projeteis, efeitos, torre_escolhida, velocidade_jogo, pausa
     estado = "jogo"
     ouro = OURO_INICIAL
     vidas = VIDAS_INICIAIS
@@ -401,6 +452,7 @@ def comecar_jogo():
     a_por_sair = []
     torres = []
     inimigos = []
+    aliados = []
     projeteis = []
     efeitos = []
     torre_escolhida = None
@@ -423,6 +475,7 @@ def comecar_onda():
     numero_onda = numero_onda + 1
     onda_a_decorrer = True
     espera_saida = 0
+    efeitos.append(aviso_da_onda("Onda " + str(numero_onda)))
     ao_comecar_onda(numero_onda)
 
 
@@ -434,16 +487,20 @@ def criar_inimigo(nome):
     # com o E em cima vem de cima.
     atras_x = 0
     atras_y = 0
+    direcao = "direita"
     if len(CAMINHO_PONTOS) > 1:
         seguinte = CAMINHO_PONTOS[1]
         if seguinte[0] > inicio[0]:
             atras_x = -TILE
         elif seguinte[0] < inicio[0]:
             atras_x = TILE
+            direcao = "esquerda"
         elif seguinte[1] > inicio[1]:
             atras_y = -TILE
+            direcao = "baixo"
         else:
             atras_y = TILE
+            direcao = "cima"
     return {
         "nome": nome,
         "x": inicio[0] + atras_x,
@@ -455,6 +512,12 @@ def criar_inimigo(nome):
         "lento": 0,              # frames que ainda faltam de lentidao
         "fator_lento": 1.0,
         "chegou": False,
+        "direcao": direcao,      # para onde anda: "direita", "esquerda", "cima" ou "baixo"
+        "virado": -1 if direcao == "esquerda" else 1,   # para que lado olha: 1 direita, -1 esquerda
+        "chamas": 0,             # frames que ainda fica a arder
+        "gelo": 0,               # frames que ainda fica congelado
+        "preso": 0,              # maior que 0 enquanto um soldado teu o segura
+        "espera_atordoar": TEMPO_ENTRE_ATORDOAR // 2,
     }
 
 
@@ -482,6 +545,7 @@ def construir(coluna, linha):
         "gasto": modelo["custo"],
         "recarga": 0,
         "mira": (centro[0] + 1, centro[1]),
+        "atordoada": 0,          # frames que ainda fica tonta, sem disparar
     })
     torre_escolhida = None
     ao_construir(torres[len(torres) - 1])
@@ -525,6 +589,46 @@ def texto_a_voar(texto, x, y, cor):
     return {"tipo": "texto", "x": x, "y": y, "cor": cor, "texto": texto, "tempo": 45, "tempo_max": 45}
 
 
+def explosao(x, y, raio):
+    return {"tipo": "explosao", "x": x, "y": y, "cor": (250, 150, 60), "raio": raio, "tempo": 20, "tempo_max": 20}
+
+
+def aviso_da_onda(texto):
+    # As letras grandes que aparecem quando comeca uma onda.
+    return {"tipo": "aviso", "x": LARGURA // 2, "y": TOPO + 90, "cor": AMARELO, "texto": texto, "tempo": 80, "tempo_max": 80}
+
+
+# --- Fogo, gelo e tonturas ---
+# Tres coisas que se podem fazer a quem anda no mapa. Usam-nas as torres com
+# "chamas" ou "gelo" na ficha e os inimigos com "atordoa", e tu tambem as
+# podes chamar nos acontecimentos e nas regras.
+
+def incendiar(inimigo, frames):
+    # Fica a arder esse tempo (60 frames = 1 segundo), a perder vida.
+    if "chamas" in inimigo:
+        inimigo["chamas"] = max(inimigo["chamas"], frames)
+
+
+def congelar(inimigo, frames):
+    # Fica parado esse tempo, feito num bloco de gelo.
+    if "gelo" in inimigo:
+        inimigo["gelo"] = max(inimigo["gelo"], frames)
+
+
+def atordoar(torre, frames):
+    # A torre fica tonta esse tempo: nao dispara, nao da ouro, nao invoca.
+    if "atordoada" in torre:
+        torre["atordoada"] = max(torre["atordoada"], frames)
+
+
+def dar_estados(inimigo, modelo):
+    # Uma torre com "chamas" ou "gelo" na ficha deixa assim quem atinge.
+    if "chamas" in modelo:
+        incendiar(inimigo, modelo["chamas"])
+    if "gelo" in modelo:
+        congelar(inimigo, modelo["gelo"])
+
+
 # =====================================================================
 #                          ACONTECIMENTOS
 # =====================================================================
@@ -541,6 +645,9 @@ def texto_a_voar(texto, x, y, cor):
 #                               (fica vazio cada vez que o jogo recomeca)
 #   inimigos.append(criar_inimigo("Soldado"))    manda vir mais um inimigo
 #   magoar(inimigo, 50)         tira 50 de vida a um inimigo
+#   incendiar(inimigo, 120)     poe-no a arder durante 120 frames (2 segundos)
+#   congelar(inimigo, 60)       congela-o durante 60 frames (1 segundo)
+#   atordoar(torre, 90)         deixa uma torre tonta, sem disparar
 #   numero_onda, ouro, vidas    para os MUDAR, a primeira linha da funcao
 #                               tem de ser "global ouro" (ou "global vidas")
 memoria = {}
@@ -647,6 +754,9 @@ def ao_vender(torre):
 #
 # Dentro delas podes usar tudo o que o jogo tem:
 #   inimigos, torres, projeteis, efeitos    as listas do que esta no ecra
+#   aliados                                 os soldados que as tuas torres invocaram
+#   incendiar(inimigo, frames)              poe um inimigo a arder
+#   congelar(inimigo, frames)               congela um inimigo
 #   distancia(x1, y1, x2, y2)               quantos pixeis vao de um ponto a outro
 #   valor_da_torre(torre, "dano")           o dano (ou o "alcance") ja com o nivel
 #   TORRES[torre["tipo"]]                   a ficha dessa torre ("nome", "custo"...)
@@ -656,6 +766,7 @@ def ao_vender(torre):
 # Para aparecer um efeito no ecra tem de se por na lista efeitos:
 #   efeitos.append(texto_a_voar("ola", x, y, cor))        um texto que sobe e some
 #   efeitos.append(circulo_a_crescer(x, y, cor, raio))    um circulo que cresce
+#   efeitos.append(explosao(x, y, raio))                  uma explosao
 # Para mudar o ouro ou as vidas dentro de uma funcao, a primeira linha dela
 # tem de ser "global ouro" (ou "global vidas").
 
@@ -700,6 +811,9 @@ def magoar(inimigo, dano):
 # Um projetil e um dicionario posto na lista projeteis: voa de "x", "y" ate
 # ao "alvo", e ao chegar tira-lhe o "dano". Com "raio" maior que 0 rebenta e
 # magoa todos os que estiverem a essa distancia.
+# dar_estados(inimigo, modelo) poe o inimigo a arder ou congelado, se a ficha
+# da torre tiver "chamas" ou "gelo". (As torres de "ouro" e de "invocar" nao
+# passam por aqui: nao atacam ninguem. Ver trabalhar, mais abaixo.)
 # Ideias: disparar duas setas de cada vez; a pedra do Trabuco voar mais
 # depressa; o golpe da Padeira acertar tambem em quem esta ao lado do alvo.
 def disparar(torre, alvo):
@@ -720,18 +834,20 @@ def disparar(torre, alvo):
             "x": torre["x"], "y": torre["y"], "alvo": alvo,
             "destino_x": alvo["x"], "destino_y": alvo["y"],
             "dano": dano, "raio": raio, "velocidade": velocidade,
-            "cor": modelo["cor"],
+            "cor": modelo["cor"], "modelo": modelo,
         })
     elif modelo["efeito"] == "area":
         alcance = valor_da_torre(torre, "alcance")
         for inimigo in inimigos:
             if distancia(torre["x"], torre["y"], inimigo["x"], inimigo["y"]) <= alcance:
                 magoar(inimigo, dano)
+                dar_estados(inimigo, modelo)
                 inimigo["lento"] = TEMPO_LENTIDAO
                 inimigo["fator_lento"] = modelo["lentidao"]
         efeitos.append(circulo_a_crescer(torre["x"], torre["y"], modelo["cor"], alcance))
     elif modelo["efeito"] == "golpe":
         magoar(alvo, dano)
+        dar_estados(alvo, modelo)
         efeitos.append(circulo_a_crescer(alvo["x"], alvo["y"], BRANCO, 18))
 
 
@@ -804,13 +920,123 @@ def pode_construir(coluna, linha):
 
 def atualizar_torres():
     for torre in torres:
+        if torre["atordoada"] > 0:
+            torre["atordoada"] = torre["atordoada"] - 1      # tonta: nao faz nada
+            continue
         if torre["recarga"] > 0:
             torre["recarga"] = torre["recarga"] - 1
+            continue
+        efeito = TORRES[torre["tipo"]]["efeito"]
+        if efeito == "ouro" or efeito == "invocar":
+            # Estas nao atacam: trabalham enquanto houver inimigos no mapa.
+            if len(inimigos) > 0:
+                trabalhar(torre)
             continue
         alvo = escolher_alvo(torre)
         if alvo is None:
             continue
         disparar(torre, alvo)
+
+
+def trabalhar(torre):
+    # O que fazem as torres que nao atacam: a de "ouro" da ouro, a de
+    # "invocar" manda um soldado para o caminho.
+    global ouro
+    modelo = TORRES[torre["tipo"]]
+    torre["recarga"] = modelo["cadencia"]
+    if modelo["efeito"] == "ouro":
+        ganho = int(valor_da_torre(torre, "dano"))
+        ouro = ouro + ganho
+        efeitos.append(texto_a_voar("+" + str(ganho), torre["x"] - 10, torre["y"] - 30, AMARELO))
+        if "som" in modelo:
+            tocar_som(modelo["som"])
+    elif modelo["efeito"] == "invocar":
+        invocar_aliado(torre)
+
+
+def invocar_aliado(torre):
+    # Um soldado teu nasce no quadrado do caminho mais perto da torre e vai
+    # andando ao contrario dos inimigos, ao encontro deles.
+    modelo = TORRES[torre["tipo"]]
+    maximo = 3
+    if "aliados" in modelo:
+        maximo = modelo["aliados"]
+    dela = 0
+    for aliado in aliados:
+        if aliado["torre"] is torre:
+            dela = dela + 1
+    if dela >= maximo:
+        return
+    perto = 0
+    numero = 0
+    for ponto in CAMINHO_PONTOS:
+        if distancia(torre["x"], torre["y"], ponto[0], ponto[1]) < distancia(torre["x"], torre["y"], CAMINHO_PONTOS[perto][0], CAMINHO_PONTOS[perto][1]):
+            perto = numero
+        numero = numero + 1
+    sitio = CAMINHO_PONTOS[perto]
+    if distancia(torre["x"], torre["y"], sitio[0], sitio[1]) > valor_da_torre(torre, "alcance"):
+        return                   # o caminho fica longe demais desta torre
+    vida = 60
+    if "vida_aliado" in modelo:
+        vida = modelo["vida_aliado"]
+    aliados.append({
+        "x": sitio[0], "y": sitio[1],
+        "vida": vida, "vida_max": vida,
+        "dano": valor_da_torre(torre, "dano"),
+        "ponto": perto - 1,      # o proximo ponto do caminho, a andar para a entrada
+        "recarga": 0,            # frames ate ao proximo golpe
+        "virado": 1,
+        "torre": torre,          # a torre que o invocou
+    })
+    efeitos.append(circulo_a_crescer(sitio[0], sitio[1], modelo["cor"], 16))
+    if "som" in modelo:
+        tocar_som(modelo["som"])
+
+
+def atualizar_aliados():
+    global aliados
+    sobreviventes = []
+    for aliado in aliados:
+        # Ha algum inimigo encostado a ele?
+        adversario = None
+        for inimigo in inimigos:
+            if distancia(aliado["x"], aliado["y"], inimigo["x"], inimigo["y"]) <= 22:
+                if adversario is None or inimigo["andado"] > adversario["andado"]:
+                    adversario = inimigo
+        if adversario is not None:
+            # Segura-o (o inimigo nao anda enquanto estiver preso) e lutam:
+            # de meio em meio segundo, um golpe para cada lado. O inimigo
+            # tira-lhe 10 de vida por cada ponto de "estrago" que tem.
+            adversario["preso"] = 2
+            if aliado["recarga"] > 0:
+                aliado["recarga"] = aliado["recarga"] - 1
+            else:
+                aliado["recarga"] = 30
+                magoar(adversario, aliado["dano"])
+                aliado["vida"] = aliado["vida"] - INIMIGOS[adversario["nome"]]["estrago"] * 10
+                efeitos.append(circulo_a_crescer(adversario["x"], adversario["y"], BRANCO, 12))
+        elif aliado["ponto"] >= 0:
+            destino = CAMINHO_PONTOS[aliado["ponto"]]
+            dx = destino[0] - aliado["x"]
+            dy = destino[1] - aliado["y"]
+            falta = math.hypot(dx, dy)
+            if dx > 0:
+                aliado["virado"] = 1
+            elif dx < 0:
+                aliado["virado"] = -1
+            if falta <= 1:
+                aliado["x"] = destino[0]
+                aliado["y"] = destino[1]
+                aliado["ponto"] = aliado["ponto"] - 1
+            else:
+                aliado["x"] = aliado["x"] + dx / falta
+                aliado["y"] = aliado["y"] + dy / falta
+        # Fica enquanto tiver vida e a torre dele ainda existir.
+        if aliado["vida"] > 0 and aliado["torre"] in torres:
+            sobreviventes.append(aliado)
+        else:
+            efeitos.append(circulo_a_crescer(aliado["x"], aliado["y"], CINZA, 12))
+    aliados = sobreviventes
 
 
 def atualizar_projeteis():
@@ -835,9 +1061,13 @@ def atualizar_projeteis():
             for inimigo in inimigos:
                 if distancia(projetil["destino_x"], projetil["destino_y"], inimigo["x"], inimigo["y"]) <= projetil["raio"]:
                     magoar(inimigo, projetil["dano"])
-            efeitos.append(circulo_a_crescer(projetil["destino_x"], projetil["destino_y"], (250, 150, 60), projetil["raio"]))
+                    if "modelo" in projetil:
+                        dar_estados(inimigo, projetil["modelo"])
+            efeitos.append(explosao(projetil["destino_x"], projetil["destino_y"], projetil["raio"]))
         elif projetil["alvo"] in inimigos:
             magoar(projetil["alvo"], projetil["dano"])
+            if "modelo" in projetil:
+                dar_estados(projetil["alvo"], projetil["modelo"])
     projeteis = sobreviventes
 
 
@@ -874,10 +1104,65 @@ def mover_inimigo(inimigo):
     inimigo["andado"] = inimigo["andado"] + velocidade
 
 
+def virar_inimigo(inimigo, antes_x, antes_y):
+    # Compara onde ele estava com onde esta agora, para saber para onde anda.
+    # E com isto que o desenho o vira conforme as curvas do caminho.
+    dx = inimigo["x"] - antes_x
+    dy = inimigo["y"] - antes_y
+    if abs(dx) > abs(dy):
+        if dx > 0:
+            inimigo["direcao"] = "direita"
+            inimigo["virado"] = 1
+        else:
+            inimigo["direcao"] = "esquerda"
+            inimigo["virado"] = -1
+    elif dy > 0:
+        inimigo["direcao"] = "baixo"
+    elif dy < 0:
+        inimigo["direcao"] = "cima"
+
+
+def gritar(inimigo):
+    # Um inimigo com "atordoa" na ficha deixa tontas as torres que estiverem
+    # perto dele, de tempos a tempos.
+    dados = INIMIGOS[inimigo["nome"]]
+    if "atordoa" not in dados:
+        return
+    if inimigo["espera_atordoar"] > 0:
+        inimigo["espera_atordoar"] = inimigo["espera_atordoar"] - 1
+        return
+    alcance = 100
+    if "alcance" in dados:
+        alcance = dados["alcance"]
+    acertou = False
+    for torre in torres:
+        if distancia(inimigo["x"], inimigo["y"], torre["x"], torre["y"]) <= alcance:
+            atordoar(torre, dados["atordoa"])
+            acertou = True
+    if acertou:
+        # So volta a esperar se apanhou alguma torre: senao grita mal chegue a uma.
+        inimigo["espera_atordoar"] = TEMPO_ENTRE_ATORDOAR
+        efeitos.append(circulo_a_crescer(inimigo["x"], inimigo["y"], (200, 120, 240), alcance))
+
+
 def atualizar_inimigos():
     global inimigos, vidas, ouro
     for inimigo in inimigos:
-        mover_inimigo(inimigo)
+        antes_x = inimigo["x"]
+        antes_y = inimigo["y"]
+        if inimigo["chamas"] > 0:
+            # A arder: perde vida de meio em meio segundo.
+            inimigo["chamas"] = inimigo["chamas"] - 1
+            if inimigo["chamas"] % 30 == 0:
+                magoar(inimigo, DANO_DAS_CHAMAS)
+        if inimigo["gelo"] > 0:
+            inimigo["gelo"] = inimigo["gelo"] - 1        # congelado: nao anda
+        elif inimigo["preso"] > 0:
+            inimigo["preso"] = inimigo["preso"] - 1      # um soldado teu segura-o
+        else:
+            mover_inimigo(inimigo)
+        virar_inimigo(inimigo, antes_x, antes_y)
+        gritar(inimigo)
 
     # A receita dos sobreviventes: quem morreu ou chegou ao castelo nao
     # passa para a lista nova.
@@ -935,7 +1220,7 @@ def atualizar_efeitos():
     for efeito in efeitos:
         efeito["tempo"] = efeito["tempo"] - 1
         if efeito["tipo"] == "texto":
-            efeito["y"] = efeito["y"] - 0.7
+            efeito["y"] = efeito["y"] - 0.7      # os numeros sobem enquanto desaparecem
         if efeito["tempo"] > 0:
             sobreviventes.append(efeito)
     efeitos = sobreviventes
@@ -946,6 +1231,7 @@ def um_passo():
     a_cada_frame()
     atualizar_ondas()
     atualizar_inimigos()
+    atualizar_aliados()
     atualizar_torres()
     atualizar_projeteis()
     atualizar_efeitos()
@@ -973,8 +1259,9 @@ def desenhar_mapa():
 
 # --- Os desenhos ---
 # As funcoes que se seguem desenham uma torre, um inimigo, um quadrado do
-# mapa, o castelo e um projetil. Desenha-se com formas do pygame, sempre no
-# "ecra":
+# mapa, o castelo, um projetil, um soldado teu, o fogo e o gelo, as explosoes,
+# os circulos que crescem e o aviso de cada onda. Desenha-se com formas do
+# pygame, sempre no "ecra":
 #   pygame.draw.circle(ecra, cor, (x, y), raio)
 #   pygame.draw.rect(ecra, cor, (x, y, largura, altura))
 #   pygame.draw.line(ecra, cor, (x1, y1), (x2, y2), grossura)
@@ -1018,10 +1305,20 @@ def desenhar_torre(torre):
         pontinho = pontinho + 1
 
 
+# Quantos graus roda a imagem de um inimigo com "roda": True, e para onde
+# fica o pontinho dos que nao tem imagem.
+ANGULOS = {"direita": 0, "cima": 90, "esquerda": 180, "baixo": 270}
+PASSOS = {"direita": (1, 0), "cima": (0, -1), "esquerda": (-1, 0), "baixo": (0, 1)}
+
+
 # O DESENHO DE UM INIMIGO
 # x, y        o centro do inimigo         tamanho   o "tamanho" da ficha dele
 # cor         a cor da ficha (mais clara enquanto esta lento)
 # inimigo["vida"], inimigo["vida_max"]    para a barra de vida
+# inimigo["direcao"]   para onde anda: "direita", "esquerda", "cima" ou "baixo"
+# inimigo["virado"]    para que lado olha: 1 para a direita, -1 para a esquerda
+# Com imagem, ela vira-se quando ele anda para a esquerda (ou roda, se a ficha
+# dele tiver "roda": True). Sem imagem, um pontinho escuro mostra para onde vai.
 # Ideias: dar-lhe olhos; um chapeu ao General; ficar vermelho quando ja tem
 # pouca vida.
 def desenhar_inimigo(inimigo):
@@ -1036,15 +1333,24 @@ def desenhar_inimigo(inimigo):
     if "imagem" in dados:
         imagem = obter_imagem(dados["imagem"], tamanho)
     if imagem is not None:
+        if "roda" in dados and dados["roda"]:
+            imagem = pygame.transform.rotate(imagem, ANGULOS[inimigo["direcao"]])
+        elif inimigo["virado"] < 0:
+            imagem = pygame.transform.flip(imagem, True, False)
         ecra.blit(imagem, imagem.get_rect(center=(x, y)))
-    elif dados["forma"] == "quadrado":
-        corpo = pygame.Rect(0, 0, tamanho, tamanho)
-        corpo.center = (x, y)
-        pygame.draw.rect(ecra, cor, corpo, border_radius=4)
-        pygame.draw.rect(ecra, escurecer(cor, 0.5), corpo, 2, border_radius=4)
     else:
-        pygame.draw.circle(ecra, cor, (x, y), tamanho // 2)
-        pygame.draw.circle(ecra, escurecer(cor, 0.5), (x, y), tamanho // 2, 2)
+        if dados["forma"] == "quadrado":
+            corpo = pygame.Rect(0, 0, tamanho, tamanho)
+            corpo.center = (x, y)
+            pygame.draw.rect(ecra, cor, corpo, border_radius=4)
+            pygame.draw.rect(ecra, escurecer(cor, 0.5), corpo, 2, border_radius=4)
+        else:
+            pygame.draw.circle(ecra, cor, (x, y), tamanho // 2)
+            pygame.draw.circle(ecra, escurecer(cor, 0.5), (x, y), tamanho // 2, 2)
+        # O pontinho que mostra para onde ele vai.
+        passo = PASSOS[inimigo["direcao"]]
+        nariz = (x + int(passo[0] * tamanho * 0.28), y + int(passo[1] * tamanho * 0.28))
+        pygame.draw.circle(ecra, escurecer(cor, 0.4), nariz, max(2, tamanho // 8))
     # A barra de vida so aparece depois de levar o primeiro golpe.
     if inimigo["vida"] < inimigo["vida_max"]:
         largura = tamanho + 6
@@ -1082,9 +1388,17 @@ def desenhar_quadrado(letra, coluna, linha):
 #   muralha    o retangulo da muralha: muralha.x, muralha.y, muralha.centerx,
 #              muralha.bottom
 #   vidas      as vidas que te restam (VIDAS_INICIAIS sao as do inicio)
+# Se houver um PNG chamado castelo.png em comum/assets/imagens/, aparece essa
+# imagem em vez da muralha: o que os inimigos atacam passa a ser o que tu
+# quiseres (uma nave, um bolo, a tua escola). O 64 e o tamanho dela, em
+# pixeis; para outro nome de ficheiro, muda o "castelo.png".
 # Ideias: outra cor de bandeira; duas torres dos lados; o castelo ficar mais
 # escuro quando ja tens poucas vidas.
 def desenhar_castelo(x, y):
+    imagem = obter_imagem("castelo.png", 64)
+    if imagem is not None:
+        ecra.blit(imagem, imagem.get_rect(midbottom=(x, y + 20)))
+        return
     muralha = pygame.Rect(0, 0, 56, 44)
     muralha.midbottom = (x, y + 20)
     pygame.draw.rect(ecra, (150, 145, 140), muralha)
@@ -1120,12 +1434,140 @@ def desenhar_alcance(x, y, raio, cor):
     ecra.blit(camada_transparente, (0, 0))
 
 
+# UM SOLDADO TEU
+# aliado: um dos soldados que uma torre de "invocar" (o Quartel) mandou para
+# o caminho.
+#   aliado["x"], aliado["y"]             onde esta
+#   aliado["vida"], aliado["vida_max"]   para a barra de vida
+#   aliado["virado"]                     1 se anda para a direita, -1 para a esquerda
+#   modelo                               a ficha da torre que o invocou ("cor"...)
+# Como esta: a imagem que a torre diz em "imagem_aliado", se existir; senao
+# uma bolinha da cor da torre, com um escudo branco.
+# Ideias: dar-lhe uma espada; um capacete; ficar maior.
+def desenhar_aliado(aliado):
+    modelo = TORRES[aliado["torre"]["tipo"]]
+    x = int(aliado["x"])
+    y = int(aliado["y"])
+    imagem = None
+    if "imagem_aliado" in modelo:
+        imagem = obter_imagem(modelo["imagem_aliado"], 22)
+    if imagem is not None:
+        if aliado["virado"] < 0:
+            imagem = pygame.transform.flip(imagem, True, False)
+        ecra.blit(imagem, imagem.get_rect(center=(x, y)))
+    else:
+        pygame.draw.circle(ecra, modelo["cor"], (x, y), 8)
+        pygame.draw.circle(ecra, BRANCO, (x, y), 8, 2)
+        pygame.draw.rect(ecra, BRANCO, (x - 3, y - 3, 6, 7), border_radius=2)
+    if aliado["vida"] < aliado["vida_max"]:
+        fracao = max(0, aliado["vida"]) / aliado["vida_max"]
+        pygame.draw.rect(ecra, PRETO, (x - 9, y - 16, 18, 4))
+        pygame.draw.rect(ecra, (90, 170, 240), (x - 9, y - 16, int(18 * fracao), 4))
+
+
+# UM INIMIGO A ARDER OU CONGELADO
+# Desenha-se por cima do inimigo, depois dele.
+#   x, y        o centro do inimigo         tamanho   o "tamanho" da ficha dele
+#   inimigo["chamas"]   os frames que ainda fica a arder (0 se nao arde)
+#   inimigo["gelo"]     os frames que ainda fica congelado (0 se nao esta)
+#   random.randint(a, b)    um numero ao calhas: e o que faz as chamas tremer
+# Como esta: congelado, um bloco de gelo a volta dele; a arder, tres chamas.
+# Ideias: chamas verdes (fogo de bruxa); fumo cinzento por cima; o gelo a
+# rachar quando ja falta pouco (inimigo["gelo"] menor que 20).
+def desenhar_estado(inimigo):
+    tamanho = INIMIGOS[inimigo["nome"]]["tamanho"]
+    x = int(inimigo["x"])
+    y = int(inimigo["y"])
+    if inimigo["gelo"] > 0:
+        bloco = pygame.Rect(0, 0, tamanho + 6, tamanho + 6)
+        bloco.center = (x, y)
+        pygame.draw.rect(ecra, (170, 220, 255), bloco, 3, border_radius=4)
+        pygame.draw.line(ecra, BRANCO, (bloco.x + 4, bloco.y + 8), (bloco.x + 8, bloco.y + 4), 2)
+        pygame.draw.line(ecra, BRANCO, (bloco.right - 9, bloco.bottom - 5), (bloco.right - 5, bloco.bottom - 9), 2)
+    if inimigo["chamas"] > 0:
+        for lado in [-1, 0, 1]:
+            pe = x + lado * (tamanho // 3)
+            altura = random.randint(6, 11)
+            pygame.draw.polygon(ecra, (240, 110, 40), [(pe - 4, y), (pe, y - altura - 4), (pe + 4, y)])
+            pygame.draw.polygon(ecra, (250, 210, 80), [(pe - 2, y), (pe, y - altura), (pe + 2, y)])
+
+
+# UMA EXPLOSAO
+# efeito: a explosao da pedra do Trabuco (e de qualquer torre de "explosao").
+#   efeito["x"], efeito["y"]    o sitio onde rebentou
+#   efeito["raio"]              ate onde magoou, em pixeis
+#   efeito["cor"]               cor de laranja
+#   fracao                      vai de 0 (acabou de rebentar) a 1 (a desaparecer)
+# Como esta: um anel que cresce, uma bola de fogo que encolhe e oito faiscas
+# a fugir do meio.
+# Ideias: uma explosao azul; mais faiscas; um cogumelo de fumo; so o anel.
+def desenhar_explosao(efeito):
+    fracao = 1 - efeito["tempo"] / efeito["tempo_max"]
+    centro = (int(efeito["x"]), int(efeito["y"]))
+    raio = max(2, int(efeito["raio"] * fracao))
+    pygame.draw.circle(ecra, (250, 220, 110), centro, max(1, int(efeito["raio"] * 0.5 * (1 - fracao))))
+    pygame.draw.circle(ecra, efeito["cor"], centro, raio, 4)
+    faisca = 0
+    while faisca < 8:
+        angulo = faisca * math.pi / 4
+        ponta = (centro[0] + math.cos(angulo) * raio * 0.8, centro[1] + math.sin(angulo) * raio * 0.8)
+        pygame.draw.circle(ecra, (250, 240, 200), (int(ponta[0]), int(ponta[1])), 2)
+        faisca = faisca + 1
+
+
+# UM CIRCULO QUE CRESCE
+# efeito: a onda do Caldeirao, o golpe da Padeira, um inimigo a cair, uma
+# torre a ser melhorada... tudo o que no jogo e um circulo_a_crescer.
+#   efeito["x"], efeito["y"]    o meio
+#   efeito["raio"]              o tamanho com que acaba
+#   efeito["cor"]               a cor que lhe deram
+#   fracao                      vai de 0 (a nascer) a 1 (a desaparecer)
+# Como esta: um anel que vai do meio ate ao raio.
+# Ideias: dois aneis, um dentro do outro; um anel mais grosso; um quadrado
+# em vez de um circulo.
+def desenhar_circulo(efeito):
+    fracao = 1 - efeito["tempo"] / efeito["tempo_max"]
+    raio = max(2, int(efeito["raio"] * fracao))
+    pygame.draw.circle(ecra, efeito["cor"], (int(efeito["x"]), int(efeito["y"])), raio, 3)
+
+
+# O AVISO DE UMA ONDA
+# efeito: as letras que aparecem quando comeca uma onda.
+#   efeito["texto"]             "Onda 3"
+#   efeito["x"], efeito["y"]    o meio das letras
+#   efeito["cor"]               amarelo
+#   fracao                      vai de 0 (a onda acabou de comecar) a 1 (a desaparecer)
+# Como esta: letras grandes com sombra, que sobem um bocadinho.
+# Ideias: outra cor nas ondas dificeis; uma faixa escura por tras; as letras
+# a tremer; escrever "CUIDADO!" na ultima onda (numero_onda == len(ONDAS)).
+def desenhar_aviso_da_onda(efeito):
+    fracao = 1 - efeito["tempo"] / efeito["tempo_max"]
+    y = int(efeito["y"] - fracao * 20)
+    sombra = fonte_grande.render(efeito["texto"], True, PRETO)
+    letras = fonte_grande.render(efeito["texto"], True, efeito["cor"])
+    ecra.blit(sombra, sombra.get_rect(center=(int(efeito["x"]) + 3, y + 3)))
+    ecra.blit(letras, letras.get_rect(center=(int(efeito["x"]), y)))
+
+
+def desenhar_tontura(torre):
+    # Tres estrelinhas a andar a roda por cima de uma torre atordoada.
+    estrela = 0
+    while estrela < 3:
+        angulo = torre["atordoada"] * 0.15 + estrela * 2.1
+        ponto = (int(torre["x"] + math.cos(angulo) * 13), int(torre["y"] - 18 + math.sin(angulo) * 4))
+        pygame.draw.circle(ecra, PRETO, ponto, 4)
+        pygame.draw.circle(ecra, AMARELO, ponto, 3)
+        estrela = estrela + 1
+
+
 def desenhar_efeitos():
     for efeito in efeitos:
         if efeito["tipo"] == "circulo":
-            fracao = 1 - efeito["tempo"] / efeito["tempo_max"]
-            raio = max(2, int(efeito["raio"] * fracao))
-            pygame.draw.circle(ecra, efeito["cor"], (int(efeito["x"]), int(efeito["y"])), raio, 3)
+            desenhar_circulo(efeito)
+        elif efeito["tipo"] == "explosao":
+            desenhar_explosao(efeito)
+        elif efeito["tipo"] == "aviso":
+            desenhar_aviso_da_onda(efeito)
         elif efeito["tipo"] == "texto":
             mostrar_texto(efeito["texto"], int(efeito["x"]), int(efeito["y"]), efeito["cor"], fonte)
 
@@ -1141,6 +1583,12 @@ def desenhar_barra_cima():
         mostrar_texto("Espaço: próxima onda", 420, 10, VERDE, fonte)
     if velocidade_jogo > 1:
         mostrar_texto("x2", 750, 10, AMARELO, fonte)
+
+
+def largura_do_botao():
+    # Os botoes das torres repartem a barra de baixo: com 4 torres tem 196
+    # pixeis cada um, com mais torres ficam mais estreitos.
+    return min(196, (LARGURA - 20) // len(TORRES))
 
 
 def desenhar_barra_baixo():
@@ -1160,10 +1608,16 @@ def desenhar_barra_baixo():
         mostrar_texto("V vender (+" + str(valor_de_venda(torre_escolhida)) + ")", 590, y + 10, AMARELO, fonte)
         return
 
+    largura = largura_do_botao()
+    # Se o nome de alguma torre nao couber no botao, a letra fica mais pequena.
+    letra = fonte_pequena
+    for modelo in TORRES:
+        if letra.size("9 " + modelo["nome"] + " " + str(modelo["custo"]))[0] > largura - 36:
+            letra = fonte_minima
     x = 10
     indice = 0
     for modelo in TORRES:
-        caixa = pygame.Rect(x, y + 4, 190, 32)
+        caixa = pygame.Rect(x, y + 4, largura - 6, 32)
         if indice == torre_para_construir:
             pygame.draw.rect(ecra, (70, 70, 100), caixa, border_radius=6)
             pygame.draw.rect(ecra, AMARELO, caixa, 2, border_radius=6)
@@ -1171,8 +1625,11 @@ def desenhar_barra_baixo():
         cor = BRANCO
         if ouro < modelo["custo"]:
             cor = CINZA
-        mostrar_texto(str(indice + 1) + " " + modelo["nome"] + " " + str(modelo["custo"]), x + 30, y + 12, cor, fonte_pequena)
-        x = x + 196
+        texto = str(indice + 1) + " " + modelo["nome"] + " " + str(modelo["custo"])
+        if letra.size(texto)[0] > largura - 36:
+            texto = str(indice + 1) + "  " + str(modelo["custo"])      # nem assim cabe: fica sem o nome
+        mostrar_texto(texto, x + 28, y + 13, cor, letra)
+        x = x + largura
         indice = indice + 1
 
 
@@ -1201,8 +1658,14 @@ def desenhar_jogo():
 
     for torre in torres:
         desenhar_torre(torre)
+        if torre["atordoada"] > 0:
+            desenhar_tontura(torre)
     for inimigo in inimigos:
         desenhar_inimigo(inimigo)
+        if inimigo["chamas"] > 0 or inimigo["gelo"] > 0:
+            desenhar_estado(inimigo)
+    for aliado in aliados:
+        desenhar_aliado(aliado)
     for projetil in projeteis:
         desenhar_projetil(projetil)
     desenhar_efeitos()
@@ -1262,8 +1725,8 @@ while a_correr:
                 fundo_do_mapa = TOPO + len(MAPA) * TILE
                 if y >= fundo_do_mapa and torre_escolhida is None:
                     # Clique nos botoes de baixo: escolhe a torre.
-                    botao = x // 196
-                    if botao < len(TORRES):
+                    botao = (x - 10) // largura_do_botao()
+                    if 0 <= botao < len(TORRES):
                         torre_para_construir = botao
                 elif y >= fundo_do_mapa:
                     torre_escolhida = None

@@ -196,8 +196,8 @@ sons ficam em `comum/assets/sons/`, e o jogo guarda os que já leu em
   modelo** põe qualquer um deles na grelha, para se mudar. Quem os desenha é
   o `oficina/modelos/fazer_modelos.py`: muda-se lá um desenho e corre-se
   outra vez.
-- No **Desenhar** há ainda: a grelha de **16×16** ou de **32×32**
-  (passa-se de uma para a outra sem perder o desenho); **Espelhar**, que o
+- No **Desenhar** há ainda: a grelha de **16×16**, de **32×32** ou de
+  **64×64** (passa-se de uma para a outra sem perder o desenho); **Espelhar**, que o
   vira da esquerda para a direita; **Trocar cor**, que muda de uma vez todos
   os quadradinhos de uma cor; e, nas coisas com várias imagens, **Copiar o
   desenho** de outra (a de costas a começar pela de frente).
@@ -206,9 +206,23 @@ sons ficam em `comum/assets/sons/`, e o jogo guarda os que já leu em
   fica na grelha, para retocar. Um modelo de texto desenha mal: sai um
   rascunho, uns melhores do que outros. (`INSTRUCOES_DO_DESENHO` e
   `desenho()`, no `ajudante.py`.)
+- **Nenhum desenho se perde.** Cada imagem que entra num jogo (desenhada,
+  escolhida do computador, vinda num jogo guardado) fica também copiada em
+  `oficina/.desenhos/`, e continua lá depois de ser trocada ou de se carregar
+  em **Tirar a imagem**. No **Desenhar**, a fila **Os teus desenhos** mostra
+  os mais recentes: um clique põe o desenho na grelha outra vez (uma
+  fotografia vai direta para o jogo, tal como estava). A pasta é de cada
+  computador e não vai para o git.
 - A imagem é encolhida para um quadrado pequeno e guardada em
   `comum/assets/imagens/`, com o nome que está no código. Mudar o nome no
   código é escolher outro ficheiro.
+- Um **fundo** (o de cada mundo do Mãos ao Ar!) é ao contrário: guarda-se do
+  tamanho do ecrã do jogo, a enchê-lo todo, em vez de pequeno e quadrado.
+  (No ficheiro do jogo em `oficina/jogos/`: a chave `"fundo"` que a `regiao`
+  devolve, com a largura e a altura.)
+- Uma função de desenho que tenha escrito o nome de um PNG (o
+  `"castelo.png"` do `desenhar_castelo` d'O Cerco) ganha os mesmos botões:
+  é assim que o castelo passa a ser outra coisa.
 - As imagens não vão para o git. Vão dentro do zip que o **Descarregar o
   meu jogo** descarrega, e é assim que passam para outro computador. Sem a
   imagem, o jogo corre na mesma, com a forma.
@@ -281,6 +295,10 @@ início de `oficina/ajudante.py`.
   estava fica ao lado, em `o-cerco.py.anterior`) e põe as imagens e os sons
   nas pastas deles. Também abre um `.py` sozinho, como os que a Oficina
   guardava antes.
+- **Um jogo guardado numa versão mais antiga** d'O Cerco ou do Mãos ao Ar! é
+  trazido para a versão de agora quando se abre: fica com as novidades do
+  jogo e com tudo o que a criança fez (a página diz o que era dela). Ver
+  «Quando um jogo muda», mais abaixo.
 - **Juntar jogos** põe no jogo o que os colegas fizeram nos deles (ver mais
   abaixo).
 - **Repor o original** devolve o bocado aberto ao que era da primeira vez
@@ -330,6 +348,44 @@ misturam duas versões de uma função ou de um bicho; as zonas, sim). O que
 se junta sozinho (letras, nomes, números) está afinado para a Bicharada à
 Solta; nos outros jogos, duas coisas novas com o mesmo nome dão uma pergunta.
 O jogo de onde cada computador partiu fica em `oficina/.bases/`.
+
+## Quando um jogo muda
+
+Um jogo guardado leva o ficheiro inteiro do jogo, como ele era nesse dia. Se
+entretanto o jogo ganhou coisas (uma torre, uma função), abrir esse zip tal e
+qual deixava a criança sem elas. Por isso, ao abrir um jogo guardado, a
+Oficina parte do jogo de agora e põe-lhe em cima só o que é da criança:
+
+- uma coisa (uma ficha, uma função, uma constante) que esteja no zip tal como
+  já foi no repositório, em qualquer versão, não é dela: fica a de agora;
+- uma coisa que nunca foi assim no repositório é dela: fica a dela, mesmo
+  que a de agora tenha novidades (o **Repor o original** mostra a nova);
+- as fichas novas do jogo entram; as que ela apagou continuam apagadas.
+
+Para saber como o jogo já foi, a Oficina traz as impressões digitais de todas
+as versões, em `oficina/fabrica/*.json`. **Sempre que se muda um jogo**, com
+o commit já feito:
+
+```bash
+python3 oficina/fabrica/fazer.py
+```
+
+e faz-se commit do que mudar nessa pasta (os `.json` e, nos dois jogos em
+que isto está ligado, uma cópia do jogo, `.fabrica`: é por cima dela que se
+põe o que a criança fez, esteja como estiver o jogo no computador dela). Se
+ficar esquecido não se estraga nada: os jogos
+guardados abrem-se como vieram, como antes, e o `--verificar` avisa.
+
+Só está ligado nos jogos em que se confirmou que o código antigo das crianças
+continua a funcionar no jogo novo (`ATUALIZA_JOGOS_GUARDADOS`, no ficheiro do
+jogo em `oficina/jogos/`): O Cerco e o Mãos ao Ar!. Quem muda um desses jogos
+tem de manter isso verdade: as regras, os acontecimentos e os desenhos
+recebem sempre as mesmas coisas, e o que é novo numa ficha é opcional
+(`if "chamas" in modelo`).
+
+O mesmo ficheiro serve para o **Repor o original**: se a pasta do jogo for
+trocada por uma versão mais nova e ainda ninguém lhe tiver mexido, a cópia em
+`oficina/.originais/` passa a ser a nova.
 
 ## Juntar outro jogo
 
