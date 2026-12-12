@@ -130,7 +130,8 @@ COR_ESPINHO = (210, 215, 225)
 
 # --- Os mundos ---
 # Os niveis 1 a 5 passam-se no primeiro mundo, os 6 a 10 no segundo, etc.
-# (Quem decide isso e a regra mundo_do_nivel, mais abaixo.)
+# (Quem decide isso e a regra mundo_do_nivel, mais abaixo.) Um nivel que
+# tenha "mundo": "O nome de um mundo" passa-se nesse, diga a regra o que disser.
 #   estrelas:  True se o ceu desse mundo tem estrelas
 #   fundo:     o nome de um PNG. Se ele existir em comum/assets/imagens/, e
 #              essa imagem que se ve la atras, esticada ate ao tamanho do
@@ -218,6 +219,10 @@ INIMIGOS = {
 # dizer que la nao se perdem coracoes nem se ganham estrelas. As "placas"
 # sao letreiros no cenario: (coluna, linha, "texto"). Qualquer nivel pode
 # ter placas.
+#
+# Os niveis jogam-se pela ordem em que estao nesta lista. Cada um passa-se
+# no mundo que a regra mundo_do_nivel decide, a nao ser que tenha
+# "mundo": "O Vulcão" (o nome de um dos MUNDOS): ai passa-se sempre nesse.
 # ---------------------------------------------------------------------
 NIVEIS = [
     {"nome": "O recreio",
@@ -1169,6 +1174,21 @@ def total_de_niveis():
     return len(NIVEIS)
 
 
+def o_mundo_do_nivel(indice):
+    # O mundo de NIVEIS[indice]: o que a ficha dele diz em "mundo" (o nome de
+    # um dos MUNDOS), ou, se nao diz nenhum que exista, o da regra mundo_do_nivel.
+    nome = NIVEIS[indice].get("mundo")
+    for mundo in MUNDOS:
+        if nome is not None and mundo.get("nome") == nome:
+            return mundo
+    numero_mundo = mundo_do_nivel(numero_do_nivel(indice))     # uma regra do jogo
+    if numero_mundo < 0:
+        numero_mundo = 0
+    if numero_mundo >= len(MUNDOS):
+        numero_mundo = len(MUNDOS) - 1
+    return MUNDOS[numero_mundo]
+
+
 def criar_inimigo(letra, coluna, linha):
     tipo = INIMIGOS[letra]
     inimigo = {
@@ -1290,12 +1310,7 @@ def carregar_nivel(indice):
 
     nivel["total_moedas"] = len(nivel["moedas"])
     nivel["ponto"] = inicio          # onde se volta a nascer
-    numero_mundo = mundo_do_nivel(numero_do_nivel(indice))     # uma regra do jogo
-    if numero_mundo < 0:
-        numero_mundo = 0
-    if numero_mundo >= len(MUNDOS):
-        numero_mundo = len(MUNDOS) - 1
-    nivel["mundo"] = MUNDOS[numero_mundo]
+    nivel["mundo"] = o_mundo_do_nivel(indice)
 
     # O cenario do fundo: sempre o mesmo para o mesmo nivel.
     sorte = random.Random(indice * 7 + 3)
@@ -1689,6 +1704,7 @@ def contar_estrelas():
 #   numero % 5       o resto dessa divisao
 #   len(MUNDOS)      quantos mundos ha
 # Como esta: cinco niveis em cada mundo, por ordem.
+# (Um nivel que tenha "mundo" na ficha nem pergunta a regra: fica nesse.)
 # Ideias: tres niveis por mundo; os mundos a rodar (um nivel em cada um, e
 # volta ao primeiro: usa o resto da divisao); o ultimo nivel passar-se
 # sempre no ultimo mundo.
@@ -3052,7 +3068,7 @@ def desenhar_titulo(m):
         estrelas += jogo["estrelas"][indice]
     escolhido = jogo["escolhido"]
     numero = numero_do_nivel(escolhido)
-    mundo = MUNDOS[max(0, min(mundo_do_nivel(numero), len(MUNDOS) - 1))]
+    mundo = o_mundo_do_nivel(escolhido)
     escrever("Nível " + str(numero) + " de " + str(total_de_niveis()) + ":  " + NIVEIS[escolhido]["nome"],
              "m", BRANCO, LARGURA // 2, 230, "centro")
     if NIVEIS[escolhido].get("treino", False):
