@@ -128,6 +128,26 @@ COR_PONTE_PODRE = (200, 170, 120)
 COR_LAVA = (250, 110, 40)
 COR_ESPINHO = (210, 215, 225)
 
+# --- Os obstaculos ---
+# As coisas do mapa que nao sao inimigos, cada uma com a letra que se
+# escreve no mapa.
+#   nome:    como se chama
+#   imagem:  o nome de um PNG. Se ele existir em comum/assets/imagens/, os
+#            quadrados com esta letra aparecem com essa imagem (esticada ate
+#            um quadrado de 48 por 48); se nao, fica o desenho de sempre
+#            (o de desenhar_quadrado, com as cores de cima).
+# A letra de cada um nao se muda: o jogo sabe o que cada letra faz (os
+# espinhos picam, a mola atira-te ao ar...). Mudar a imagem nao muda isso.
+OBSTACULOS = {
+    "^": {"nome": "Espinhos", "imagem": "espinhos.png"},
+    "~": {"nome": "Lava", "imagem": "lava.png"},
+    "B": {"nome": "Caixote", "imagem": "caixote.png"},
+    "M": {"nome": "Mola", "imagem": "mola.png"},
+    "=": {"nome": "Plataforma", "imagem": "plataforma.png"},
+    "%": {"nome": "Ponte podre", "imagem": "ponte-podre.png"},
+    "#": {"nome": "Chão", "imagem": "chao.png"},
+}
+
 # --- Os mundos ---
 # Os niveis 1 a 5 passam-se no primeiro mundo, os 6 a 10 no segundo, etc.
 # (Quem decide isso e a regra mundo_do_nivel, mais abaixo.) Um nivel que
@@ -2439,6 +2459,15 @@ def desenhar_quadrado(letra, coluna, linha, x, y):
         pygame.draw.rect(ecra, VERMELHO, (x + 4, y + 16, TILE - 8, 8), border_radius=3)
 
 
+def imagem_do_quadrado(letra):
+    # A imagem do obstaculo com esta letra (ver OBSTACULOS), ou None se nao
+    # tiver, ou se o PNG nao existir.
+    dados = OBSTACULOS.get(letra)
+    if not isinstance(dados, dict) or not dados.get("imagem"):
+        return None
+    return obter_imagem(dados["imagem"], TILE, TILE)
+
+
 def desenhar_mapa(camara_x):
     primeira = int(camara_x // TILE)
     for linha in range(LINHAS):
@@ -2446,9 +2475,18 @@ def desenhar_mapa(camara_x):
             if coluna < 0 or coluna >= nivel["colunas"]:
                 continue
             letra = nivel["grelha"][linha][coluna]
-            if letra != ".":
-                desenhar_quadrado(letra, coluna, linha,
-                                  int(coluna * TILE - camara_x), linha * TILE)
+            if letra == ".":
+                continue
+            x = int(coluna * TILE - camara_x)
+            y = linha * TILE
+            imagem = imagem_do_quadrado(letra)
+            if imagem is None:
+                desenhar_quadrado(letra, coluna, linha, x, y)
+                continue
+            if letra == "%" and (coluna, linha) in nivel["pontes"]:
+                x += random.randint(-2, 2)      # a ponte podre treme antes de cair
+                y += random.randint(-1, 2)
+            janela["ecra"].blit(imagem, (x, y))
 
 
 # UM CORACAO

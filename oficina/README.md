@@ -232,6 +232,11 @@ sons ficam em `comum/assets/sons/`, e o jogo guarda os que já leu em
 - A imagem é encolhida para um quadrado pequeno e guardada em
   `comum/assets/imagens/`, com o nome que está no código. Mudar o nome no
   código é escolher outro ficheiro.
+- No Mãos ao Ar!, o grupo **Obstáculos** (espinhos, lava, caixote, mola,
+  plataforma, ponte podre, chão) só tem isto: a imagem. Fica em todos os
+  quadrados com essa letra, em todos os níveis, no lugar do desenho de
+  `desenhar_quadrado`; a letra e o que ela faz no jogo não mudam
+  (`OBSTACULOS`, no jogo).
 - Um **fundo** (o de cada mundo do Mãos ao Ar!) é ao contrário: guarda-se do
   tamanho do ecrã do jogo, a enchê-lo todo, em vez de pequeno e quadrado.
   (No ficheiro do jogo em `oficina/jogos/`: a chave `"fundo"` que a `regiao`

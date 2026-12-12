@@ -1281,6 +1281,103 @@ def campea_da_feira(t):
     t.ponto((220, 60, 60), 16, 0)
 
 
+# =====================================================================
+#                  OS OBSTACULOS (Maos ao Ar!)
+# Cada um enche um quadrado do mapa: o que fica transparente deixa ver o
+# ceu. A plataforma e a ponte so ocupam a parte de cima, como no jogo.
+# =====================================================================
+
+@modelo("espinhos.png")
+def espinhos(t):
+    metal = (205, 212, 226)
+    for i in range(4):
+        base = i * 8
+        t.forma(escurecer(metal, 60), [(base, 31), (base + 4, 8), (base + 8, 31)])
+        t.forma(metal, [(base + 1, 31), (base + 4, 10), (base + 4, 31)])
+        t.ponto(BRANCO, base + 4, 10)
+    t.caixa(escurecer(metal, 90), 0, 29, 32, 3)
+
+
+@modelo("lava.png")
+def lava(t):
+    laranja = (250, 110, 40)
+    t.caixa(laranja, 0, 6, 32, 26)
+    t.caixa((200, 60, 30), 0, 20, 32, 12)
+    t.caixa((250, 205, 60), 0, 6, 32, 3)
+    for x, y in ((4, 13), (18, 16), (26, 11), (10, 24), (23, 26)):
+        t.oval((255, 180, 70), x, y, 4, 3)
+    t.oval((250, 110, 40), 12, 3, 5, 5)                       # uma bolha a saltar
+    t.ponto((255, 230, 120), 13, 4)
+
+
+@modelo("caixote.png")
+def caixote(t):
+    madeira = (170, 120, 70)
+    escura = (110, 75, 40)
+    t.caixa(madeira, 1, 1, 30, 30, 2)
+    for y in (9, 17, 25):
+        t.linha(clarear(madeira, 20), (4, y), (27, y))
+    t.caixa(escura, 1, 1, 30, 30, 2)
+    t.caixa(madeira, 4, 4, 24, 24)
+    for y in (10, 16, 22):
+        t.linha(clarear(madeira, 20), (5, y), (26, y))
+    t.linha(escura, (4, 4), (27, 27), 3)
+    t.linha(escura, (27, 4), (4, 27), 3)
+    for x, y in ((3, 3), (28, 3), (3, 28), (28, 28)):
+        t.ponto((210, 210, 220), x, y)                        # os pregos
+
+
+@modelo("mola.png")
+def mola(t):
+    t.caixa((130, 130, 145), 4, 27, 24, 5, 1)
+    for i in range(4):
+        y = 24 - i * 4
+        t.linha((250, 250, 245), (7, y + 2), (24, y), 2)
+    t.caixa((225, 65, 65), 2, 8, 28, 5, 2)
+    t.caixa((250, 130, 120), 4, 8, 24, 1)
+    t.contornar()
+
+
+@modelo("plataforma.png")
+def plataforma(t):
+    madeira = (170, 120, 70)
+    t.caixa(madeira, 0, 0, 32, 8, 2)
+    t.caixa((120, 80, 45), 0, 6, 32, 3, 1)
+    t.linha(clarear(madeira, 25), (2, 2), (29, 2))
+    for x in (10, 21):
+        t.linha((120, 80, 45), (x, 1), (x, 6))
+    t.ponto((210, 210, 220), 5, 4)
+    t.ponto((210, 210, 220), 26, 4)
+
+
+@modelo("ponte-podre.png")
+def ponte_podre(t):
+    tabua = (200, 170, 120)
+    racha = (120, 95, 60)
+    t.caixa(tabua, 0, 0, 32, 8, 2)
+    t.caixa(escurecer(tabua, 30), 0, 6, 32, 2)
+    t.linha(racha, (9, 0), (13, 7))
+    t.linha(racha, (23, 0), (20, 7))
+    t.linha(racha, (13, 4), (16, 6))
+    t.caixa((0, 0, 0, 0), 15, 0, 2, 2)                        # um bocado ja partido
+    t.ponto(racha, 4, 8)
+    t.ponto(racha, 27, 9)                                     # farpas a cair
+
+
+@modelo("chao.png")
+def chao(t):
+    terra = (140, 95, 60)
+    relva = (95, 190, 85)
+    t.caixa(terra, 0, 0, 32, 32)
+    for x, y in ((5, 14), (20, 18), (11, 25), (26, 27), (2, 22)):
+        t.caixa(escurecer(terra, 25), x, y, 4, 2)
+    t.caixa(relva, 0, 0, 32, 6)
+    t.caixa(relva, 3, 6, 4, 2)
+    t.caixa(relva, 15, 6, 5, 2)
+    t.caixa(relva, 26, 6, 3, 2)
+    t.linha(clarear(relva, 40), (0, 0), (31, 0))
+
+
 def fazer():
     pygame.init()
     pygame.display.set_mode((16, 16))

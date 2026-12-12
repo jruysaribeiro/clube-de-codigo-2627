@@ -54,6 +54,7 @@ INSTRUCOES = {
         "Escolher em que mundo se passa cada nível, e por que ordem se jogam os níveis.",
         "Mudar o Faísca e os inimigos: as cores, a vida, a velocidade, o jeito de cada um.",
         "Dar uma imagem e um som teus ao Faísca, ao tiro e a cada inimigo, e pôr o Faísca maior ou mais pequeno.",
+        "Trocar a imagem dos obstáculos: os espinhos, a lava, os caixotes, as molas, as plataformas, o chão.",
         "Trocar o fundo de cada mundo por uma imagem tua: um desenho, ou uma fotografia.",
         "Afinar o jogo: a força do salto, a gravidade, as vidas, os textos.",
         "Mudar as regras, e escrever nos Acontecimentos o que acontece quando o Faísca salta, apanha uma moeda...",
@@ -71,6 +72,8 @@ INSTRUCOES = {
 # Uma frase por grupo, para a pagina do jogo dizer o que la ha.
 SOBRE_OS_GRUPOS = {
     "Inimigos": "Vida, velocidade, tamanho, cor e jeito. Podes pôr uma imagem e um som teus.",
+    "Obstáculos": "Os espinhos, a lava, os caixotes, as molas, as plataformas, as pontes e o chão: põe-lhes "
+                  "uma imagem tua.",
     "O herói": "As cores e o tamanho do Faísca e o tiro dele, ou uma imagem e sons teus.",
     "Mundos": "As cores de cada mundo, se o céu tem estrelas, e a imagem de fundo, que pode ser tua.",
     "Afinar o jogo": "Os saltos, as velocidades, as vidas, as cores e os textos.",
@@ -89,6 +92,8 @@ CRIAVEIS = {"Inimigos": "Novo inimigo", "Mundos": "Novo mundo", "Níveis": "Novo
 EXPLICA = "Explica-me esta função linha a linha"
 QUE_POSSO = "O que posso fazer aqui?"
 SUGESTOES = {
+    "obstaculo": ["Como é que ponho uma imagem minha aqui?", "O que faz esta letra no jogo?",
+                  "Posso mudar a cor em vez da imagem?"],
     "inimigo": ["Põe-no mais rápido e com mais vida", "Muda-lhe a cor para roxo", "O que quer dizer cada coisa da ficha?"],
     "heroi": ["Põe o Faísca verde, com o contorno verde-escuro", "Põe o Faísca com o dobro do tamanho",
               "Como é que ponho uma imagem minha no Faísca?"],
@@ -155,7 +160,12 @@ JEITOS = ["andar", "saltar", "voar", "carregar", "canhao", "chefe"]
 LETRAS_COM_DESENHO = "ae"
 JEITOS_COM_DESENHO = ["saltar", "voar", "carregar", "canhao", "chefe"]
 # Em que lista do jogo esta cada tipo de coisa.
-LISTAS = {"inimigo": "INIMIGOS", "mundo": "MUNDOS", "nivel": "NIVEIS"}
+LISTAS = {"inimigo": "INIMIGOS", "obstaculo": "OBSTACULOS", "mundo": "MUNDOS", "nivel": "NIVEIS"}
+# O que cada letra de um obstaculo faz, para a ajuda (o jogo e que o sabe).
+FAZ_A_LETRA = {"^": "pica: tira um coração e volta-se atrás", "~": "queima: tira um coração e volta-se atrás",
+               "B": "é sólido, e um tiro parte-o", "M": "atira o Faísca bem alto",
+               "=": "sobe-se por baixo e fica-se em cima", "%": "cai pouco depois de a pisares, e volta mais tarde",
+               "#": "é o chão: sólido"}
 
 # Os grupos de constantes que se abrem de uma vez: da primeira a ultima.
 NUMEROS = ["VIDAS", "VEL_ANDAR", "VEL_CORRER", "GRAVIDADE", "FORCA_SALTO", "FORCA_MOLA",
@@ -252,6 +262,9 @@ DICAS = {
     "nivel": TECLAS + "Cada letra é um quadrado: muda uma e vê o nível mudar, no jogo e no mapa pequeno. "
              "As teclas Q e E levam o Faísca um ecrã para trás e para a frente; a tecla M esconde o mapa pequeno. "
              "«Escolher o mundo» diz onde se passa este nível; «Mudar a ordem dos níveis» diz por que ordem se jogam.",
+    "obstaculo": TECLAS + "Estão aqui todos os obstáculos. Com os botões por cima do código desenhas ou escolhes "
+                 "uma imagem para este: passa a aparecer em todos os quadrados com a letra dele, em todos os níveis. "
+                 "«Tirar a imagem» volta ao desenho de sempre.",
     "mundo": TECLAS + "Estás no primeiro nível deste mundo, com as cores que escreveres. Para um nível se passar "
              "aqui, abre-o e carrega em «Escolher o mundo». Com os botões por cima "
              "do código pões uma imagem tua no fundo: fica esticada até ao tamanho do ecrã. "
@@ -398,6 +411,10 @@ def escolhas(fonte):
         nome = _valor(ficha, "nome") or blocos.texto_constante(chave) or "Inimigo " + str(i + 1)
         lista.append({"id": "inimigo:" + str(i), "grupo": "Inimigos", "titulo": str(nome)})
 
+    for i, (chave, ficha, _, _) in enumerate(_fichas(arvore, "OBSTACULOS")):
+        nome = _valor(ficha, "nome") or blocos.texto_constante(chave) or "Obstáculo " + str(i + 1)
+        lista.append({"id": "obstaculo:" + str(i), "grupo": "Obstáculos", "titulo": str(nome)})
+
     if len(_constantes(arvore, GRUPOS["heroi"])) > 0:
         no = blocos.instrucao(arvore, "NOME_DO_HEROI")
         nome = blocos.texto_constante(no.value) if no is not None else None
@@ -489,6 +506,16 @@ def regiao(fonte, escolha):
         resposta["lista"] = "Escolher o jeito"
     if tipo == "nivel":
         resposta["lista"] = [LISTA_DO_MUNDO, LISTA_DA_ORDEM]
+    if tipo == "obstaculo":
+        # So a imagem: nao se apaga, nao se cria, e a letra nao se muda.
+        letra = blocos.texto_constante(chave) or "?"
+        no = blocos.instrucao(arvore, "OBSTACULOS")
+        ajuda = ("A LETRA DESTE OBSTACULO NO MAPA E: " + letra
+                 + ("  (" + FAZ_A_LETRA[letra] + ")" if letra in FAZ_A_LETRA else "") + "\n\n"
+                 + _ajuda(linhas, no.lineno))
+        resposta.update(inicio=inicio, fim=fim, titulo=str(titulo), ajuda=ajuda,
+                        imagem=blocos.valor_da_chave(ficha, "imagem"))
+        return resposta
     if tipo == "mundo":
         # O fundo do mundo: uma imagem do tamanho do ecra, e nao um boneco.
         # A Oficina guarda-a larga (960 por 576), em vez de pequena e quadrada.
@@ -748,7 +775,7 @@ def apagar(fonte, escolha):
     tipo, _, numero = escolha.partition(":")
     arvore = ast.parse(fonte)
     linhas = fonte.split("\n")
-    fichas = _fichas(arvore, LISTAS[tipo]) if tipo in LISTAS else []
+    fichas = _fichas(arvore, LISTAS[tipo]) if tipo in LISTAS and tipo != "obstaculo" else []
     if not numero.isdigit() or int(numero) >= len(fichas):
         raise ValueError("isso não se pode apagar.")
     indice = int(numero)
@@ -1138,6 +1165,29 @@ def _ver_inimigos(ns, problemas, avisos):
             problemas.append(quem + ': a "imagem" é o nome de um ficheiro, entre aspas, como "lesma.png".')
         if "som" in ficha and not isinstance(ficha["som"], str):
             problemas.append(quem + ': o "som" é o nome de um ficheiro, entre aspas, como "lesma.wav".')
+
+
+LETRAS_DOS_OBSTACULOS = "^~BM=%#"
+
+
+def _ver_obstaculos(ns, problemas, avisos):
+    obstaculos = ns.get("OBSTACULOS")
+    if not isinstance(obstaculos, dict):
+        problemas.append("OBSTACULOS tem de ser um dicionário, entre { }.")
+        return
+    for letra, ficha in obstaculos.items():
+        if letra not in LETRAS_DOS_OBSTACULOS:
+            avisos.append("O jogo não conhece o obstáculo com a letra " + repr(letra) + ": a letra não se muda. "
+                          "As que há: " + " ".join(LETRAS_DOS_OBSTACULOS))
+            continue
+        if not isinstance(ficha, dict):
+            problemas.append("O obstáculo " + letra + " tem de estar entre { }.")
+            continue
+        if not isinstance(ficha.get("nome"), str):
+            problemas.append("O obstáculo " + letra + ': o "nome" tem de ser um texto entre aspas.')
+        if "imagem" in ficha and not isinstance(ficha["imagem"], str):
+            problemas.append("O obstáculo " + letra + ': a "imagem" é o nome de um ficheiro, entre aspas, '
+                             'como "espinhos.png".')
 
 
 def _ver_letras_sem_dono(ns, avisos):
@@ -1587,6 +1637,8 @@ class Palco:
         _ver_constantes(ns, problemas, avisos)
         _ver_inimigos(ns, problemas, avisos)
         _ver_mundos(ns, problemas, avisos)
+        if self.tipo == "obstaculo":
+            _ver_obstaculos(ns, problemas, avisos)
         _ver_funcoes(ns, problemas, avisos)
         if self.tipo == "nivel":
             _ver_nivel(ns, self.numero, problemas, avisos)

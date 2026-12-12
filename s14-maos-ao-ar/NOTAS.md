@@ -140,6 +140,9 @@ O ficheiro tem o mesmo formato do Halloween: **«MEXE SÓ AQUI»** em cima,
 - Pôr `"mundo": "A Gruta"` num nível: passa-se nesse mundo, diga a regra
   `mundo_do_nivel` o que disser. É assim que um mundo novo entra no jogo.
 - Mudar cores, mundos, nomes, e os números dos inimigos em `INIMIGOS`.
+- Dar uma imagem aos obstáculos (`OBSTACULOS`): um PNG em
+  `comum/assets/imagens/` com o nome que lá está troca o desenho dos
+  espinhos, da lava, dos caixotes...
 
 **2. Pequenas mudanças às regras**
 - Um inimigo novo: mais uma letra em `INIMIGOS`, com um dos seis `jeito`s que
