@@ -29,6 +29,7 @@ import atexit
 import base64
 import hashlib
 import importlib
+import inspect
 import io
 import json
 import os
@@ -1136,12 +1137,34 @@ class Sessao:
             config = self.config
             if config is None or self.escolha == JOGAR or not hasattr(config, "lista"):
                 raise Falha("Aqui não há nada para escolher de uma lista.")
-            fonte, _ = ler(caminho_do_jogo(config))
+            caminho = caminho_do_jogo(config)
+            fonte, fim_de_linha = ler(caminho)
+            # Uma coisa com mais do que uma lista: "qual" diz em que botao se
+            # carregou (so vai para os jogos cuja lista o sabe receber).
+            extra = {}
+            if dados.get("qual") is not None and "qual" in inspect.signature(config.lista).parameters:
+                extra["qual"] = str(dados.get("qual"))
             try:
-                return config.lista(fonte, self.escolha, str(dados.get("codigo", "")), dados.get("escolhidos"))
+                resposta = config.lista(fonte, self.escolha, str(dados.get("codigo", "")), dados.get("escolhidos"),
+                                        **extra)
+                # Ha listas que mudam o ficheiro inteiro (a ordem dos niveis):
+                # devolvem {"fonte", "escolha", "aviso"}, e escreve-se como no
+                # mudar o nome, com o de antes ao lado em ".anterior".
+                if "fonte" in resposta:
+                    nova = resposta["fonte"]
+                    compile(nova, config.FICHEIRO, "exec")
+                    if resposta["escolha"] not in [e["id"] for e in config.escolhas(nova)]:
+                        raise ValueError("deixei de encontrar a coisa que estava aberta")
             except (SyntaxError, ValueError) as erro:
                 texto = str(erro)
                 raise Falha(texto[:1].upper() + texto[1:])
+            if "fonte" not in resposta:
+                return resposta
+            self.parar()
+            self.config = None
+            shutil.copyfile(caminho, caminho + ".anterior")
+            escrever(caminho, resposta["fonte"], fim_de_linha)
+            return {"escolha": resposta["escolha"], "aviso": resposta.get("aviso", "")}
 
     # --- O ajudante ---
 

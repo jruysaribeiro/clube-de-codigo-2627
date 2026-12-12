@@ -51,6 +51,7 @@ INSTRUCOES = {
     "podes": [
         "Desenhar níveis com letras: chão, plataformas, molas, espinhos, lava, moedas e inimigos.",
         "Criar níveis, inimigos e mundos novos, e apagar os que não queres.",
+        "Escolher em que mundo se passa cada nível, e por que ordem se jogam os níveis.",
         "Mudar o Faísca e os inimigos: as cores, a vida, a velocidade, o jeito de cada um.",
         "Dar uma imagem e um som teus ao Faísca, ao tiro e a cada inimigo, e pôr o Faísca maior ou mais pequeno.",
         "Trocar o fundo de cada mundo por uma imagem tua: um desenho, ou uma fotografia.",
@@ -76,7 +77,8 @@ SOBRE_OS_GRUPOS = {
     "Regras do jogo": "Aqui mudas a maneira como o jogo se comporta: é programar a sério.",
     "Acontecimentos": "Estão vazios: o que lá escreveres passa a acontecer nesse momento. É aqui que se inventa.",
     "Desenhos": "Como se desenham o Faísca, os inimigos, o mapa, as moedas, os corações e os tiros.",
-    "Níveis": "Cada nível é desenhado com letras: muda uma letra e muda o nível.",
+    "Níveis": "Cada nível é desenhado com letras: muda uma letra e muda o nível. Escolhes o mundo de cada um e a "
+              "ordem por que se jogam.",
 }
 
 # Os grupos onde se pode criar uma coisa nova, e o que diz o botao.
@@ -248,8 +250,10 @@ DICAS = {
     "heroi": TECLAS + "A imagem dele deve estar a olhar para a direita: o jogo vira-a quando ele anda para a esquerda. "
              "Com TAMANHO_DO_HEROI maior do que 1.1 ele já não passa onde só há um quadrado de altura.",
     "nivel": TECLAS + "Cada letra é um quadrado: muda uma e vê o nível mudar, no jogo e no mapa pequeno. "
-             "As teclas Q e E levam o Faísca um ecrã para trás e para a frente; a tecla M esconde o mapa pequeno.",
-    "mundo": TECLAS + "Estás no primeiro nível deste mundo, com as cores que escreveres. Com os botões por cima "
+             "As teclas Q e E levam o Faísca um ecrã para trás e para a frente; a tecla M esconde o mapa pequeno. "
+             "«Escolher o mundo» diz onde se passa este nível; «Mudar a ordem dos níveis» diz por que ordem se jogam.",
+    "mundo": TECLAS + "Estás no primeiro nível deste mundo, com as cores que escreveres. Para um nível se passar "
+             "aqui, abre-o e carrega em «Escolher o mundo». Com os botões por cima "
              "do código pões uma imagem tua no fundo: fica esticada até ao tamanho do ecrã. "
              "Q e E: andar um ecrã para trás e para a frente.",
     "numeros": TECLAS + "A pista tem buracos de 2 e de 3 quadrados, um muro de 2 e uma mola, "
@@ -292,7 +296,8 @@ DICAS_DAS_FUNCOES = {
     "contar_estrelas": "Isto é uma regra do jogo. O Faísca vai sozinho até à saída, e o ecrã das estrelas mostra "
                        "quantas a tua regra dá. A faixa de baixo diz quantas dava agora. Depois recomeça. " + JOGA_TU,
     "mundo_do_nivel": "Isto é uma regra do jogo. A faixa de baixo diz que mundo calha a cada nível com a tua regra, "
-                      "e o céu vai mostrando o mundo de cada um, à vez. " + JOGA_TU,
+                      "e o céu vai mostrando o mundo de cada um, à vez. Um nível a quem escolheste um mundo "
+                      "(«Escolher o mundo», com o nível aberto) fica nesse, diga a regra o que disser. " + JOGA_TU,
     "ao_comecar_nivel": VAZIO + "Aqui o nível recomeça sozinho de 5 em 5 segundos, para o veres acontecer. " + JOGA_TU,
     "ao_acabar_nivel": VAZIO + "O Faísca vai sozinho até à saída, e depois recomeça. " + JOGA_TU,
     "ao_apanhar_coracao": VAZIO + "O Faísca vai contra a lesma, perde um coração e apanha o que está mais à "
@@ -482,6 +487,8 @@ def regiao(fonte, escolha):
         resposta["imagem"] = blocos.valor_da_chave(ficha, "imagem")
         resposta["som"] = blocos.valor_da_chave(ficha, "som")
         resposta["lista"] = "Escolher o jeito"
+    if tipo == "nivel":
+        resposta["lista"] = [LISTA_DO_MUNDO, LISTA_DA_ORDEM]
     if tipo == "mundo":
         # O fundo do mundo: uma imagem do tamanho do ecra, e nao um boneco.
         # A Oficina guarda-a larga (960 por 576), em vez de pequena e quadrada.
@@ -665,7 +672,7 @@ def _novo_nivel(fonte):
     numero = _nome_do_nivel(_fichas(ast.parse(nova), "NIVEIS"), len(fichas)).split(".")[0]
     aviso = ('Criei o "' + nome + '", uma cópia de "' + str(antigo) + '". É o nível ' + numero
              + ', o último, a seguir a "' + str(ultimo) + '". '
-             "Em Jogar o jogo inteiro, escolhe-o no título com a seta para a direita.")
+             "Escolhe em que mundo se passa; com «Mudar a ordem dos níveis» pões-no noutro lugar.")
     return nova, "nivel:" + str(len(fichas)), aviso
 
 
@@ -695,10 +702,9 @@ def _novo_mundo(fonte):
              + ": com a regra de sempre, passam-se lá os níveis " + str(posicao * 5 + 1) + " a "
              + str(posicao * 5 + 5) + ". ")
     if quantos <= posicao * 5:
-        aviso = (aviso + "Ainda só há " + str(quantos) + " níveis: cria mais, ou muda a regra "
-                 "«Em que mundo se passa cada nível». Aqui, ao lado do código, já o vês.")
-    else:
-        aviso = aviso + "Muda-lhe o nome e as cores."
+        aviso = aviso + "Ainda só há " + str(quantos) + " níveis. "
+    aviso = (aviso + "Muda-lhe o nome e as cores. Para um nível se passar aqui, abre esse nível e carrega em "
+             "«Escolher o mundo».")
     return nova, "mundo:" + str(posicao), aviso
 
 
@@ -767,8 +773,14 @@ def apagar(fonte, escolha):
     if tipo == "mundo":
         if len(fichas) < 2:
             raise ValueError("tem de haver pelo menos um mundo.")
+        niveis = _fichas(arvore, "NIVEIS")
         aviso = ('Apaguei o mundo "' + nome + '". Os mundos a seguir passaram um lugar para trás, e os níveis '
                  "que lá se passavam ficam agora noutro mundo.")
+        donos = [_nome_do_nivel(niveis, i) for i, (_, nivel, _, _) in enumerate(niveis)
+                 if _valor(nivel, "mundo") == nome]
+        if donos and sum(1 for _, f, _, _ in fichas if _valor(f, "nome") == nome) == 1:
+            aviso = (aviso + " Tinham-no escolhido: " + ", ".join(donos[:6]) + (" ..." if len(donos) > 6 else "")
+                     + ". Passam a ficar no mundo que a regra decide (ou escolhe-lhes outro).")
         return base._aplicar(linhas, cortes, trocas), aviso
 
     a_serio = [i for i in range(len(fichas)) if _valor(fichas[i][1], "treino") is not True]
@@ -850,8 +862,132 @@ def _de_volta(codigo, linhas, virgula):
     return {"codigo": "\n".join(linhas) + ("," if virgula else "") + codigo[len(codigo.rstrip()):]}
 
 
-def lista(fonte, escolha, codigo, escolhidos=None):
-    if escolha.partition(":")[0] != "inimigo":
+def _texto_python(texto):
+    # Um texto escrito como no codigo: entre aspas.
+    return '"' + texto.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def _acrescentar_chave(ficha, linhas, desvio, chave, escrito):
+    # Uma chave que ainda nao esta na ficha vai para uma linha nova, a seguir
+    # a primeira coisa dela, alinhada com ela.
+    primeira_chave = ficha.keys[0]
+    primeira = ficha.values[0]
+    tira = desvio if primeira_chave.lineno == 1 else 0
+    margem = " " * _letras(linhas[primeira_chave.lineno - 1], primeira_chave.col_offset - tira)
+    if not linhas[primeira.end_lineno - 1].rstrip().endswith(","):
+        raise ValueError('não consegui acrescentar à ficha: escreve tu "' + chave + '": ' + escrito + ", numa linha nova.")
+    linhas[primeira.end_lineno:primeira.end_lineno] = [margem + '"' + chave + '": ' + escrito + ","]
+
+
+# Num nivel ha duas listas: em que mundo se passa (muda a ficha dele, no
+# editor) e a ordem dos niveis (muda a lista NIVEIS inteira, no ficheiro).
+LISTA_DO_MUNDO = "Escolher o mundo"
+LISTA_DA_ORDEM = "Mudar a ordem dos níveis"
+A_REGRA = "Deixar a regra decidir (a regra «Em que mundo se passa cada nível»)"
+
+
+def _lista_do_mundo(fonte, codigo, escolhidos):
+    ficha, linhas, virgula, desvio = _ficha_do_codigo(codigo)
+    mundos = []
+    for _, dele, _, _ in _fichas(ast.parse(fonte), "MUNDOS"):
+        nome = _valor(dele, "nome")
+        if isinstance(nome, str) and nome not in mundos:
+            mundos.append(nome)
+    if not mundos:
+        raise ValueError("não encontrei os nomes dos MUNDOS no ficheiro.")
+    no = _no_da_chave(ficha, "mundo")
+    atual = no.value if isinstance(no, ast.Constant) else None
+    opcoes = mundos + [A_REGRA]
+    if escolhidos is None:
+        quem = _valor(ficha, "nome") or "este nível"
+        return {"titulo": "Em que mundo se passa «" + str(quem) + "»?", "opcoes": opcoes,
+                "escolhidos": [atual] if atual in mundos else [A_REGRA],
+                "nota": "Carrega no mundo que queres: o nível fica com as cores e o fundo dele. "
+                        "Só pode ter um: fica o último em que carregares."}
+    feitas = [nome for nome in (escolhidos if isinstance(escolhidos, list) else []) if nome in opcoes]
+    if len(feitas) == 0:
+        raise ValueError("carrega num mundo, ou em «Deixar a regra decidir».")
+    if feitas[-1] == A_REGRA:
+        if no is None:
+            return _de_volta(codigo, linhas, virgula)
+        # Sai a linha do "mundo", se estiver sozinha numa linha.
+        tira = desvio if no.lineno == 1 else 0
+        linha = linhas[no.lineno - 1]
+        valor = linha[_letras(linha, no.col_offset - tira):_letras(linha, no.end_col_offset - tira)]
+        sozinha = re.fullmatch(r'\s*"mundo":\s*' + re.escape(valor) + r'\s*,?\s*', linha)
+        if no.lineno != no.end_lineno or not sozinha:
+            raise ValueError('não consegui tirar o "mundo" desta ficha: apaga tu essa parte.')
+        del linhas[no.lineno - 1]
+        return _de_volta(codigo, linhas, virgula)
+    escrito = _texto_python(feitas[-1])
+    if no is not None:
+        _trocar_no(linhas, no, desvio, escrito)
+    else:
+        _acrescentar_chave(ficha, linhas, desvio, "mundo", escrito)
+    return _de_volta(codigo, linhas, virgula)
+
+
+def _lista_da_ordem(fonte, escolha, escolhidos):
+    # Os niveis carregados, pela ordem em que se carrega neles, vao para o
+    # principio; os outros ficam a seguir, pela ordem que ja tinham. O recreio
+    # (se o primeiro for um) fica sempre em primeiro: o jogo conta com isso.
+    linhas = fonte.split("\n")
+    fichas = _fichas(ast.parse(fonte), "NIVEIS")
+    if not fichas:
+        raise ValueError("não consegui separar os níveis da lista NIVEIS.")
+    fixos = 1 if _valor(fichas[0][1], "treino") is True else 0
+    nomes = [_nome_do_nivel(fichas, i) for i in range(len(fichas))]
+    opcoes = nomes[fixos:]
+    if len(opcoes) < 2:
+        raise ValueError("só há um nível: não há ordem para mudar.")
+    if escolhidos is None:
+        nota = ("Carrega nos níveis pela ordem em que os queres jogar: o primeiro em que carregares passa a ser o "
+                "nível 1. Os que não escolheres ficam a seguir, pela ordem de agora. ")
+        if fixos:
+            nota = nota + "O recreio (o nível 0) fica sempre em primeiro. "
+        nota = (nota + "Cada nível passa-se no mundo que a regra decide para o número novo, a não ser que lhe "
+                "tenhas escolhido um mundo.")
+        return {"titulo": "Por que ordem se jogam os níveis?", "opcoes": opcoes, "escolhidos": [], "nota": nota,
+                "ficheiro": True}
+    feitas = []
+    for nome in (escolhidos if isinstance(escolhidos, list) else []):
+        if nome in opcoes and opcoes.index(nome) + fixos not in feitas:
+            feitas.append(opcoes.index(nome) + fixos)
+    ordem = list(range(fixos)) + feitas + [i for i in range(fixos, len(fichas)) if i not in feitas]
+    if ordem == list(range(len(fichas))):
+        raise ValueError("a ordem ficou igual. Carrega nos níveis pela ordem em que os queres jogar.")
+
+    # Cada nivel leva consigo os comentarios que tem por cima (ate ao nivel
+    # anterior), e fica sempre com a virgula no fim.
+    bocados = []
+    for i, (_, _, inicio, fim) in enumerate(fichas):
+        de = inicio if i == 0 else fichas[i - 1][3] + 1
+        bocado = linhas[de - 1:fim]
+        if not bocado[-1].rstrip().endswith(","):
+            bocado[-1] = bocado[-1].rstrip() + ","
+        bocados.append(bocado)
+    nova = linhas[:fichas[0][2] - 1]
+    for i in ordem:
+        nova = nova + bocados[i]
+    nova = nova + linhas[fichas[-1][3]:]
+
+    aberto = int(escolha.partition(":")[2])
+    agora = ordem.index(aberto) if 0 <= aberto < len(ordem) else 0
+    novas = _fichas(ast.parse("\n".join(nova)), "NIVEIS")
+    primeiros = [_nome_do_nivel(novas, i) for i in range(fixos, min(len(novas), fixos + 3))]
+    aviso = ("Mudei a ordem dos níveis. Agora começa por " + ", ".join("«" + n + "»" for n in primeiros)
+             + '. Este passou a ser o "' + _nome_do_nivel(novas, agora)
+             + '". Vê-os todos à esquerda, em Níveis.')
+    return {"fonte": "\n".join(nova), "escolha": "nivel:" + str(agora), "aviso": aviso}
+
+
+def lista(fonte, escolha, codigo, escolhidos=None, qual=None):
+    tipo = escolha.partition(":")[0]
+    if tipo == "nivel":
+        if qual == LISTA_DA_ORDEM:
+            return _lista_da_ordem(fonte, escolha, escolhidos)
+        return _lista_do_mundo(fonte, codigo, escolhidos)
+    if tipo != "inimigo":
         raise ValueError("aqui não há nada para escolher de uma lista.")
     ficha, linhas, virgula, desvio = _ficha_do_codigo(codigo)
     no = _no_da_chave(ficha, "jeito")
@@ -891,15 +1027,7 @@ def caixas(fonte, escolha, codigo, chave=None, valor=None):
     if no is not None:
         _trocar_no(linhas, no, desvio, escrito)
     elif valor:
-        # Ainda nao esta na ficha: vai para uma linha nova, a seguir a
-        # primeira coisa dela, alinhada com ela.
-        primeira_chave = ficha.keys[0]
-        primeira = ficha.values[0]
-        tira = desvio if primeira_chave.lineno == 1 else 0
-        margem = " " * _letras(linhas[primeira_chave.lineno - 1], primeira_chave.col_offset - tira)
-        if not linhas[primeira.end_lineno - 1].rstrip().endswith(","):
-            raise ValueError('não consegui acrescentar à ficha: escreve tu "' + chave + '": True, numa linha nova.')
-        linhas[primeira.end_lineno:primeira.end_lineno] = [margem + '"' + chave + '": True,']
+        _acrescentar_chave(ficha, linhas, desvio, chave, "True")
     return _de_volta(codigo, linhas, virgula)
 
 
@@ -1074,6 +1202,11 @@ def _ver_nivel(ns, indice, problemas, avisos):
         problemas.append('A "dica" tem de ser um texto entre aspas.')
     if "treino" in dados and not isinstance(dados["treino"], bool):
         avisos.append('"treino" é True ou False, sem aspas.')
+    if "mundo" in dados:
+        nomes = [m.get("nome") for m in ns.get("MUNDOS", []) if isinstance(m, dict)]
+        if dados["mundo"] not in nomes:
+            avisos.append('Não há nenhum mundo chamado ' + repr(dados["mundo"]) + ': este nível fica no mundo que a '
+                          "regra decide. Usa «Escolher o mundo».")
     placas = dados.get("placas", [])
     if not isinstance(placas, list):
         placas = [None]
@@ -1482,12 +1615,21 @@ class Palco:
         if self.tipo == "nivel":
             ns["comecar_nivel"](min(self.numero, len(ns["NIVEIS"]) - 1))
         elif self.tipo == "mundo":
-            # O primeiro nivel que se passa nesse mundo (decide a regra do jogo).
+            # O primeiro nivel que se passa nesse mundo: um que o escolheu
+            # ("mundo" na ficha), ou um que a regra do jogo la poe.
             indice = 0
+            escolhido = None
+            o_mundo_do_nivel = ns.get("o_mundo_do_nivel")      # (um jogo guardado antigo nao a tem)
             for i in range(len(ns["NIVEIS"])):
-                if ns["mundo_do_nivel"](ns["numero_do_nivel"](i)) == self.numero:
-                    indice = i
+                if o_mundo_do_nivel is not None:
+                    if o_mundo_do_nivel(i) is self.o_mundo(ns):
+                        escolhido = i
+                        break
+                elif ns["mundo_do_nivel"](ns["numero_do_nivel"](i)) == self.numero:
+                    escolhido = i
                     break
+            if escolhido is not None:
+                indice = escolhido
             ns["comecar_nivel"](indice)
             nivel["mundo"] = self.o_mundo(ns)
         elif self.tipo == "inimigo":

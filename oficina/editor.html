@@ -331,7 +331,7 @@
   <div id="barra-caixas" hidden></div>
   <div id="barra-lista" hidden>
     <span>Em vez de escreveres os nomes:</span>
-    <button type="button" id="abrir-lista"></button>
+    <span id="botoes-lista" style="display: contents"></span>
   </div>
   <div class="caixa">
     <pre id="numeros" aria-hidden="true"></pre>
@@ -746,7 +746,7 @@ async function criarNovo(jogo, grupo, qual) {
   // (Se a coisa nova tem uma lista de onde escolher, abre-se logo: um
   // treinador novo comeca por escolher os bichos que leva.)
   await abrir(jogo, dados.escolha, dados.aviso);
-  if (!$("barra-lista").hidden) abrirLista();
+  if (!$("barra-lista").hidden) abrirLista(listasAqui[0]);
 }
 
 /* ---------------- escolher de uma lista, e apagar ---------------- */
@@ -754,8 +754,27 @@ async function criarNovo(jogo, grupo, qual) {
 // Os bichos de um treinador escolhem-se de uma lista dos que existem, pela
 // ordem em que se carrega neles. O que se escolhe vai para o codigo do
 // editor, e dai segue o caminho de sempre.
+// Uma coisa pode ter mais do que uma lista (num nivel: o mundo, e a ordem
+// dos niveis), cada uma com o seu botao; "qual" diz ao servidor qual e.
+// Ha listas que mudam o ficheiro inteiro, e nao so o codigo do editor (a
+// ordem dos niveis): essas respondem com a coisa a abrir outra vez.
 let escolhidosDaLista = [];
+let listasAqui = [];         // o que dizem os botoes das listas da coisa aberta
+let listaAberta = null;      // a lista que esta aberta agora
 let haCaixas = false;        // a coisa aberta tem caixas para marcar?
+
+function mostrarListas(listas) {
+  listasAqui = !listas ? [] : (Array.isArray(listas) ? listas : [listas]);
+  const caixa = $("botoes-lista");
+  caixa.replaceChildren();
+  for (const qual of listasAqui) {
+    const botao = elemento("button", qual);
+    botao.type = "button";
+    botao.onclick = () => abrirLista(qual);
+    caixa.append(botao);
+  }
+  $("barra-lista").hidden = listasAqui.length === 0;
+}
 
 function pintarLista(opcoes) {
   const caixa = $("opcoes-lista");
@@ -805,14 +824,18 @@ function escolherUm(pergunta) {
   });
 }
 
-async function abrirLista() {
+async function abrirLista(qual) {
   let dados;
   try {
-    dados = await pedir("/api/lista", {codigo: codigo.value});
+    dados = await pedir("/api/lista", {codigo: codigo.value, qual});
   } catch (erro) {
     alert(erro.message);
     return;
   }
+  // Uma lista que muda o ficheiro inteiro volta a abrir a coisa: o que estiver
+  // por guardar no editor perdia-se.
+  if (dados.ficheiro && !(await podeSair())) return;
+  listaAberta = qual;
   $("titulo-lista").textContent = dados.titulo;
   $("nota-lista").textContent = dados.nota || "";
   escolhidosDaLista = dados.escolhidos.slice();
@@ -822,8 +845,13 @@ async function abrirLista() {
 
 async function guardarLista() {
   try {
-    const dados = await pedir("/api/lista", {codigo: codigo.value, escolhidos: escolhidosDaLista});
+    const dados = await pedir("/api/lista", {codigo: codigo.value, escolhidos: escolhidosDaLista, qual: listaAberta});
     $("lista").hidden = true;
+    if (dados.escolha) {
+      codigoGuardado = codigo.value;      // ja se perguntou ao abrir a lista
+      abrir(jogoAberto, dados.escolha, dados.aviso);
+      return;
+    }
     codigo.value = dados.codigo;
     marcarLinha(null);
     enviar();
@@ -1052,8 +1080,7 @@ async function abrir(jogo, escolha, recado) {
   somAVista = undefined;
   mostrarSom(dados.som);
   haCaixas = Boolean(dados.caixas);
-  $("barra-lista").hidden = !dados.lista;
-  $("abrir-lista").textContent = dados.lista || "";
+  mostrarListas(dados.lista);
   $("renomear").hidden = !dados.renomear;
   $("renomear").textContent = dados.renomear || "";
   $("apagar").hidden = !dados.apagar;
@@ -2339,7 +2366,6 @@ $("guardar").onclick = async () => { if (await podeSair()) guardarJogo(jogoAbert
 $("apagar").onclick = apagarCoisa;
 $("renomear").onclick = mudarNome;
 $("barra-caixas").onmouseenter = () => { if (!document.activeElement || document.activeElement.type !== "checkbox") mostrarCaixas(haCaixas); };
-$("abrir-lista").onclick = abrirLista;
 $("guardar-lista").onclick = guardarLista;
 $("fechar-lista").onclick = () => { $("lista").hidden = true; };
 $("reabrir").onclick = async () => {

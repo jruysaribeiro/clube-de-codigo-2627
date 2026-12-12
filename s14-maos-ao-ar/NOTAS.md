@@ -136,6 +136,9 @@ O ficheiro tem o mesmo formato do Halloween: **«MEXE SÓ AQUI»** em cima,
   está por cima de `NIVEIS`. Regras: a andar salta-se um buraco de 2, a correr
   de 3, e sobe-se 2 quadrados de cada vez.
 - Pôr `"placas"` num nível para contar uma história.
+- Mudar a ordem dos níveis: jogam-se pela ordem em que estão em `NIVEIS`.
+- Pôr `"mundo": "A Gruta"` num nível: passa-se nesse mundo, diga a regra
+  `mundo_do_nivel` o que disser. É assim que um mundo novo entra no jogo.
 - Mudar cores, mundos, nomes, e os números dos inimigos em `INIMIGOS`.
 
 **2. Pequenas mudanças às regras**

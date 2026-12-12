@@ -133,7 +133,7 @@ jogos, cada um à sua medida. O que cada jogo oferece está no ficheiro dele em
 | FADO//NEON | inimigos, cartas, ondas especiais, frases | os ataques e os invocados do chefe, os inimigos de uma onda; caixas no arranque do jogo, nos inimigos e nas cartas |
 | Bicharada à Solta | bichos, ataques, treinadores, tipos, zonas, edifícios, blocos | os bichos de um treinador, os ataques de um bicho; a caixa «dá a rede no início» |
 | O Cerco | inimigos, torres, ondas | os inimigos de uma onda |
-| Mãos ao Ar! | inimigos, mundos, níveis | o jeito de um inimigo; caixas nos inimigos, nos mundos e nos níveis |
+| Mãos ao Ar! | inimigos, mundos, níveis | o jeito de um inimigo, o mundo de um nível e a ordem dos níveis; caixas nos inimigos, nos mundos e nos níveis |
 
 - **Mudar o nome** (com a coisa aberta) troca o nome em todos os sítios onde
   ela é usada: um ataque nas fichas dos bichos, um bicho nas equipas dos
@@ -141,6 +141,22 @@ jogos, cada um à sua medida. O que cada jogo oferece está no ficheiro dele em
   contra quem, uma zona no `MUNDO` e nas `PORTAS`. Também se pode mudar o
   nome no próprio código: quando a criança pára de escrever, a Oficina dá
   pela mudança e faz o mesmo que o botão.
+
+No Mãos ao Ar!, com um nível aberto:
+
+- **Escolher o mundo** diz em que mundo se passa esse nível (fica
+  `"mundo": "O Vulcão"` na ficha dele). Um nível com mundo escolhido fica
+  nesse, diga a regra «Em que mundo se passa cada nível» o que disser; o
+  último botão da lista, **Deixar a regra decidir**, tira-lhe o mundo. É assim
+  que um **+ Novo mundo** passa a aparecer no jogo. Um nível novo abre logo
+  esta lista.
+- **Mudar a ordem dos níveis** mostra os níveis todos: carrega-se neles pela
+  ordem em que se querem jogar, e os que não se escolhem ficam a seguir, pela
+  ordem que já tinham. O recreio (nível 0) fica sempre em primeiro. Muda a
+  lista `NIVEIS` no ficheiro (o de antes fica em `.anterior`). Uma lista assim,
+  que muda o ficheiro inteiro, devolve `{"fonte", "escolha", "aviso"}` em vez
+  do código do editor; uma coisa com várias listas tem `"lista"` como uma
+  lista de nomes, e a função `lista()` do jogo recebe `qual`.
 
 Na Bicharada à Solta:
 
